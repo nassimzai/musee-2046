@@ -157,12 +157,19 @@ export class MuseumScene extends Phaser.Scene {
     this.tweens.add({
       targets: camera.followOffset, x: 0, y: 0, duration: ENTER_DURATION, ease: "Cubic.easeInOut",
     });
-    camera.zoomTo(this.playZoom() + 0.5, ENTER_DURATION, "Cubic.easeInOut", true, (_cam, progress) => {
-      if (progress === 1) {
-        camera.zoomTo(this.playZoom(), 350, "Sine.easeOut", true, (_c, p) => {
-          if (p === 1) finish();
-        });
-      }
+    // Petit zoom avant puis retour (un seul tween : deux zoomTo enchaînés s'annulent,
+    // et la partie ne commencerait jamais).
+    const zoom = this.playZoom();
+    this.tweens.add({
+      targets: camera,
+      zoom: zoom * 1.15,
+      duration: ENTER_DURATION / 2,
+      ease: "Sine.easeInOut",
+      yoyo: true,
+      onComplete: () => {
+        camera.setZoom(zoom);
+        finish();
+      },
     });
   }
 
