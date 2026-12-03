@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mise perdue — Musée 2046</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(ellipse at top, #13894f33, transparent 60%), #0b1620;
+        color: #f2f6fa;
+        font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        text-align: center;
+        padding: 24px;
+      }
+      .cards { display: flex; gap: 14px; justify-content: center; margin-bottom: 24px; }
+      .card {
+        width: 72px; height: 100px;
+        display: grid; place-items: center;
+        border-radius: 10px;
+        background: #f2f6fa;
+        border: 3px solid #f5c84c;
+        color: #0b1620;
+        font-size: 2.4rem; font-weight: 900;
+        box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+      }
+      .card.back { background: repeating-linear-gradient(45deg, #0f7a46 0 8px, #0a5a33 8px 16px); border-color: #f2f6fa; }
+      h1 { margin: 0 0 8px; font-size: 1.8rem; }
+      p { margin: 0 auto 24px; max-width: 34em; color: #b1bad3; }
+      a {
+        display: inline-block;
+        padding: 12px 20px;
+        border-radius: 8px;
+        background: #1fe07a;
+        color: #04210f;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      a:focus-visible { outline: 3px solid #f5c84c; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="cards" aria-hidden="true">
+        <div class="card">4</div>
+        <div class="card back"></div>
+        <div class="card">4</div>
+      </div>
+      <h1>Mise perdue : cette salle n'existe pas (encore)</h1>
+      <p>Fortuna a retourné la carte du milieu : elle est vide. Peut-être une salle de 2046 qui n'a pas encore été construite ? Revenez au hall, vos jetons de mémoire vous y attendent.</p>
+      <a href="/">Retour au Musée 2046</a>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Musée 2046 : le musée des réussites de l'Humanité, de 2006 à 2046. Faites vos jeux avec Fortuna, la croupière IA." />
+    <meta name="theme-color" content="#0b1620" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Musée 2046 — Faites vos jeux</title>
+  </head>
+  <body>
+    <button type="button" class="skip-link" id="skip-to-plan">Ouvrir le plan du musée (accès direct, sans se déplacer)</button>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="chip-icon" aria-hidden="true"></span>
+        <span class="brand-name">Musée <strong>2046</strong></span>
+        <span class="brand-sub">Faites vos jeux</span>
+      </div>
+
+      <div class="wallet" title="Jetons de mémoire : une monnaie fictive, gagnée en visitant le musée.">
+        <span class="chip-icon small" aria-hidden="true"></span>
+        <span><strong id="jetons">0</strong> <span class="wallet-label">jetons de mémoire</span></span>
+      </div>
+
+      <nav class="actions" aria-label="Actions du musée">
+        <button type="button" id="btn-plan" class="btn btn-ghost">Plan du musée</button>
+        <button type="button" id="btn-help" class="btn btn-ghost">Aide</button>
+        <button type="button" id="btn-sound" class="btn btn-ghost" aria-pressed="false">Son : coupé</button>
+        <span id="ai-status" class="pill" data-status="unknown">IA : en attente</span>
+      </nav>
+    </header>
+
+    <main class="stage">
+      <h1 class="sr-only">Musée 2046, le musée des réussites de l'Humanité</h1>
+      <div
+        id="game"
+        role="application"
+        tabindex="0"
+        aria-label="Musée en vue de dessus. Déplacez-vous avec les flèches ou Z Q S D, interagissez avec E, Entrée ou Espace. Le plan du musée donne accès au même contenu sans se déplacer."
+      ></div>
+      <p id="prompt" class="prompt" hidden></p>
+    </main>
+
+    <div id="sr-live" class="sr-only" aria-live="polite"></div>
+    <div id="toasts" class="toasts" aria-hidden="true"></div>
+
+    <dialog id="modal" aria-labelledby="modal-title">
+      <div id="modal-body"></div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
