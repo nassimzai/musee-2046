@@ -125,8 +125,8 @@ function souvenirCard(souvenir, justRevealed = false) {
     h("p", { class: "lead" }, souvenir.summary),
     h("p", { class: "fact" }, h("strong", {}, "Ancré dans le réel : "), souvenir.precursor),
     h("p", { class: "disclaimer" },
-      souvenir.source === "ia"
-        ? "Souvenir imaginé par Fortuna (IA générative). C'est une fiction plausible, pas une prédiction."
-        : "Souvenir imaginé par l'équipe (mode règles locales, IA indisponible). C'est une fiction."),
+      souvenir.source === "llm"
+        ? "Souvenir imaginé par un modèle de langage. C'est une fiction plausible, pas une prédiction."
+        : "Souvenir imaginé par l'équipe à partir de découvertes réelles. C'est une fiction, pas une prédiction."),
   ];
 }

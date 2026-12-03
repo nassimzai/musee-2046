@@ -1,5 +1,5 @@
 /**
- * Souvenirs du futur de secours (mode « règles locales »).
+ * Souvenirs du futur imaginés par l'équipe, à partir des découvertes réelles de chaque salle.
  * Ce sont des fictions, toujours présentées comme telles dans l'interface.
  */
 export const LOCAL_SOUVENIRS = {

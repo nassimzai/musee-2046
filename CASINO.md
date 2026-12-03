@@ -6,7 +6,7 @@ Brouillon du guide à envoyer au jury (sections a à e de l'énoncé). À compl�
 
 La mécanique casino **est** la visite du musée (sujet national), et non une page à part.
 
-1. Ouvrir le site. Fortuna, la croupière IA, accueille le visiteur et explique les règles.
+1. Ouvrir le site et entrer dans le musée depuis l'écran titre. Fortuna, la croupière IA, accueille le visiteur et explique les règles.
 2. Se déplacer dans le musée (flèches ou ZQSD), ou ouvrir le **plan du musée** pour tout atteindre sans se déplacer.
 3. Lire les œuvres et répondre à leurs questions pour gagner des **jetons de mémoire** (fictifs).
 4. Miser ces jetons pour **retourner les cartes face cachée** : les souvenirs du futur effacés.
@@ -27,21 +27,19 @@ Le message de fond est un **casino honnête**. Les probabilités sont toujours a
 
 ## c) Comment l'IA intervient
 
-L'IA combine deux parties.
+Fortuna est un **moteur adaptatif qui tourne entièrement dans le navigateur** (`src/ai/profile.js`, `src/ai/fortuna.js`). Il apprend de la visite et prend trois décisions :
 
-**Un algorithme local** (`src/ai/profile.js`) calcule le profil anonyme du visiteur :
-- son taux de réussite, qui fixe le niveau (facile, moyen ou difficile) ;
-- les salles les moins explorées, qui fixent le thème proposé ;
-- les poids de la Roue du temps.
+1. **Quel thème vous proposer à « Vrai ou Bluff ».** Chaque salle reçoit un score qui mélange ce qu'il reste à y découvrir (60 %) et le taux d'erreur du visiteur sur ce thème (40 %). Fortuna propose le thème au score le plus haut : là où vous avez le plus à apprendre.
+2. **À quel niveau.** Le taux de bonnes réponses (questions des œuvres et mains de bluff) fixe le niveau : facile, moyen ou difficile. Il est calculé par thème dès qu'il y a 3 réponses, sinon sur l'ensemble de la visite. Fortuna choisit ensuite, parmi 24 affirmations vérifiées par l'équipe et notées de 1 à 3, celle dont la difficulté colle le mieux, sans jamais resservir une affirmation déjà jouée.
+3. **Où vous envoyer avec la Roue du temps.** Chaque salle pèse 1 + ses œuvres non vues, ×2 si vous n'y êtes jamais entré.
 
-**Un modèle de langage**, Claude d'Anthropic, est appelé par la route serveur `server/fortuna.js`, avec des réponses au format JSON strict (structured outputs). Il :
-- rédige les affirmations de Vrai ou Bluff, adaptées au niveau, au thème et aux sujets déjà joués ;
-- imagine les souvenirs du futur (2027–2046), ancrés dans les découvertes réelles de la salle et toujours présentés comme de la fiction.
+Ce qui la rend utile, et pas décorative :
+- **Elle explique toujours ses choix.** La table de bluff affiche « Fortuna vous propose : thème, niveau » avec ses raisons (« 0 œuvre vue sur 4 », « 33 % de réussite sur ce thème »). La roue affiche, pour chaque salle, sa probabilité et pourquoi.
+- **Elle respecte la vie privée.** Le profil reste dans le navigateur (localStorage). Aucune donnée n'est envoyée, il n'y a ni compte ni traceur.
+- **Le hasard est tiré par le code, pas par l'IA.** Le code décide si l'affirmation est vraie ou fausse avant que Fortuna ne choisisse laquelle montrer : la probabilité de 1 sur 2 annoncée est garantie.
+- **Gratuite et instantanée.** Elle marche hors ligne et sur des machines modestes.
 
-Choix de conception :
-- **Le hasard est tiré par le code, pas par l'IA.** Le code décide si l'affirmation est vraie ou fausse avant d'appeler le modèle : la probabilité de 1 sur 2 annoncée est donc garantie.
-- **La clé API reste côté serveur** (variable d'environnement).
-- **Mode dégradé :** si l'IA est indisponible (pas de clé, réseau, refus), le client bascule sur des règles locales et des contenus rédigés par l'équipe. Le statut est visible en haut à droite (« IA : Fortuna en ligne » ou « IA : règles locales »).
+Extension prévue mais non activée : un modèle de langage (Claude, route serveur `server/fortuna.js`, réponses JSON strictes) pour rédiger des affirmations et des souvenirs inédits. Le code est prêt, mais l'API est payante et nous avons choisi de ne pas l'utiliser.
 
 ## d) Références casino supplémentaires (bonus)
 

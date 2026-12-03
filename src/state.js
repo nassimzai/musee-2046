@@ -14,7 +14,7 @@ function defaults() {
     revealed: {},     // id du souvenir → { title, year, summary, precursor, source }
     roomsEntered: [],
     jackpots: [],     // salles déjà récompensées
-    bluff: { played: 0, won: 0, seen: [] },
+    bluff: { played: 0, won: 0, seen: [], byTheme: {} }, // byTheme : thème → { played, won }
     sound: false,     // sons coupés par défaut (accessibilité)
     welcomed: false,
     konami: false,

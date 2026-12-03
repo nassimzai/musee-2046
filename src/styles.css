@@ -148,9 +148,8 @@ kbd {
   margin-right: 6px;
   background: var(--muted);
 }
-.pill[data-status="online"] { color: var(--text); }
-.pill[data-status="online"]::before { background: var(--teal); }
-.pill[data-status="local"]::before { background: var(--gold); }
+.pill[data-status] { color: var(--text); }
+.pill[data-status]::before { background: var(--teal); }
 
 /* ---------- Boutons (9-slice Kenney) ---------- */
 
@@ -348,6 +347,13 @@ dialog::backdrop { background: rgb(5 8 12 / 0.78); }
 .fact { padding: 10px 12px; background: var(--inlay); border: 2px solid var(--navy); }
 .fact strong { color: var(--gold); }
 .hint { color: var(--muted); font-size: 0.92rem; }
+
+/* Raisons de Fortuna : l'IA dit toujours pourquoi elle propose quelque chose. */
+.why { padding: 10px 12px; background: var(--inlay); border: 2px solid var(--teal); }
+.why h3 { margin: 0 0 6px; color: var(--teal); font-size: 1rem; }
+.why ul { margin: 0; padding-left: 1.2em; }
+.why li + li { margin-top: 2px; }
+.odds-why { color: var(--muted); font-size: 0.85rem; }
 .disclaimer { color: var(--muted); font-size: 0.85rem; }
 .badge {
   display: inline-block;

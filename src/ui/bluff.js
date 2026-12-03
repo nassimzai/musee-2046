@@ -1,6 +1,6 @@
 import { ECONOMY } from "../data/museum.js";
 import { dealBluff } from "../ai/fortuna.js";
-import { suggestedTheme, visitorProfile } from "../ai/profile.js";
+import { recommendBluff } from "../ai/profile.js";
 import { addJetons, getState, update } from "../state.js";
 import { play } from "../fx/sound.js";
 import { h, openModal } from "./dom.js";
@@ -12,8 +12,7 @@ import { h, openModal } from "./dom.js";
  */
 export function openBluffTable() {
   const state = getState();
-  const profile = visitorProfile(state);
-  const theme = suggestedTheme(state);
+  const advice = recommendBluff(state);
   const affordable = ECONOMY.bets.filter((bet) => bet <= state.jetons);
 
   const stats = state.bluff.played
@@ -48,7 +47,7 @@ export function openBluffTable() {
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     const bet = Number(new FormData(form).get("bet"));
-    playHand({ bet, theme, level: profile.level });
+    playHand({ bet, theme: advice.theme, level: advice.level });
   });
 
   openModal({
@@ -61,7 +60,11 @@ export function openBluffTable() {
         h("li", {}, h("strong", {}, "Gain : "), "votre mise si vous avez raison, perdue sinon. Espérance de gain : 0 jeton, le jeu est équitable."),
         h("li", {}, "Dans un vrai casino, l'espérance est toujours négative : la maison gagne sur la durée."),
       ),
-      h("p", { class: "hint" }, `Thème proposé par Fortuna : ${theme} (votre salle la moins explorée). Niveau : ${profile.level}. ${stats}`),
+      h("section", { class: "why", "aria-labelledby": "why-title" },
+        h("h3", { id: "why-title" }, `Fortuna vous propose : ${advice.theme}, niveau ${advice.level}`),
+        h("ul", {}, advice.why.map((reason) => h("li", {}, reason))),
+      ),
+      h("p", { class: "hint" }, stats),
       form,
     ],
   });
@@ -84,6 +87,10 @@ async function playHand({ bet, theme, level }) {
     update((s) => {
       s.bluff.played += 1;
       if (won) s.bluff.won += 1;
+      s.bluff.byTheme ??= {};
+      const record = (s.bluff.byTheme[hand.theme] ??= { played: 0, won: 0 });
+      record.played += 1;
+      if (won) record.won += 1;
     });
     play(won ? "win" : "lose");
     openModal({
@@ -93,9 +100,9 @@ async function playHand({ bet, theme, level }) {
         h("blockquote", { class: "statement" }, hand.statement),
         h("p", { class: `result ${won ? "is-win" : "is-loss"}` }, hand.explanation),
         h("p", { class: "disclaimer" },
-          hand.source === "ia"
-            ? "Affirmation rédigée par Fortuna (IA générative). Une IA peut se tromper : vérifiez vos sources, c'est aussi ça, l'esprit critique."
-            : "Affirmation tirée des fiches de l'équipe (mode règles locales)."),
+          hand.source === "llm"
+            ? "Affirmation rédigée par un modèle de langage. Une IA peut se tromper : vérifiez vos sources, c'est aussi ça, l'esprit critique."
+            : "Affirmation vérifiée par l'équipe, choisie par Fortuna pour votre niveau. Fortuna retient votre résultat pour ajuster les prochaines mains."),
         h("div", { class: "row" },
           h("button", { type: "button", class: "btn btn-primary", onClick: openBluffTable }, "Rejouer"),
         ),

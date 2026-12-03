@@ -6,7 +6,7 @@ import { play } from "../fx/sound.js";
 import { goTo } from "../router.js";
 import { h, openModal } from "./dom.js";
 
-/** Mêmes couleurs que les objets exposés dans chaque salle (voir game/textures.js). */
+/** Mêmes couleurs que les pierres des socles de chaque salle (voir tools/build-assets.py). */
 const ROOM_COLORS = { sante: "#5fe0c0", espace: "#8ea2ff", climat: "#e6d65a", numerique: "#d58bff" };
 
 /**
@@ -63,7 +63,9 @@ export function openWheel() {
         h("caption", {}, "Probabilités actuelles (calculées d'après votre visite)"),
         h("tbody", {}, odds.map((o) =>
           h("tr", {},
-            h("th", { scope: "row" }, h("span", { class: "swatch", style: `background:${ROOM_COLORS[o.room.id]}`, "aria-hidden": "true" }), o.room.name),
+            h("th", { scope: "row" },
+              h("span", { class: "swatch", style: `background:${ROOM_COLORS[o.room.id]}`, "aria-hidden": "true" }), o.room.name,
+              h("span", { class: "odds-why" }, ` · ${o.why}`)),
             h("td", {}, `${Math.round(o.probability * 100)} %`)))),
       ),
       spin,

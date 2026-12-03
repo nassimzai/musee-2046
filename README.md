@@ -17,16 +17,11 @@ npm run dev
 
 Puis ouvrir l'adresse affichée (par défaut http://localhost:5173).
 
-### Activer l'IA (facultatif)
+### L'IA Fortuna
 
-Sans clé, tout fonctionne en **règles locales**. Pour activer Fortuna :
+Fortuna tourne **entièrement dans le navigateur** (`src/ai/profile.js` et `src/ai/fortuna.js`) : aucune clé, aucun coût, aucune donnée envoyée. Elle suit la visite, recommande un thème et un niveau, choisit les affirmations adaptées et pondère la Roue du temps, en affichant toujours ses raisons.
 
-```bash
-cp .env.example .env
-# puis renseigner ANTHROPIC_API_KEY dans .env
-```
-
-La clé n'est lue que par le code serveur (`server/fortuna.js`) et n'apparaît jamais dans le navigateur.
+**Option non activée :** un modèle de langage (Claude) peut rédiger des affirmations et des souvenirs inédits. L'API étant payante, l'équipe ne l'utilise pas. Pour l'activer quand même, renseigner `VITE_FORTUNA_LLM=1` et `ANTHROPIC_API_KEY` dans `.env` (voir `.env.example`) ou dans les variables d'environnement Vercel. La clé n'est lue que par le code serveur (`server/fortuna.js`).
 
 ### Build et déploiement
 

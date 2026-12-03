@@ -6,9 +6,8 @@ import { openPlan } from "./plan.js";
 import { openWelcome } from "./welcome.js";
 
 const AI_LABELS = {
-  unknown: "IA : en attente",
-  online: "IA : Fortuna en ligne",
-  local: "IA : règles locales",
+  local: "IA : Fortuna locale",
+  llm: "IA : Fortuna + modèle de langage",
 };
 
 /** Barre du haut : solde de jetons, plan, aide, son, statut de l'IA. */
@@ -43,9 +42,10 @@ export function initHud() {
   });
 
   const pill = document.getElementById("ai-status");
+  pill.title = "Fortuna tourne dans votre navigateur : aucune donnée envoyée.";
   window.addEventListener("fortuna-status", ({ detail }) => {
     pill.dataset.status = detail;
-    pill.textContent = AI_LABELS[detail] ?? AI_LABELS.unknown;
+    pill.textContent = AI_LABELS[detail] ?? AI_LABELS.local;
   });
 }
 

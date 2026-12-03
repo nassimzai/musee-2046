@@ -22,7 +22,7 @@ export function openWelcome() {
       ),
       h("h3", {}, "Ce que fait l'IA"),
       h("p", {},
-        "J'adapte le niveau et le thème à votre visite, je rédige les affirmations de « Vrai ou Bluff » et j'imagine les souvenirs du futur à partir de découvertes réelles. Le hasard, lui, est tiré par le code, et les probabilités sont toujours affichées. Si je suis injoignable, le musée passe en « règles locales »."),
+        "J'observe votre visite (œuvres vues, bonnes et mauvaises réponses) pour vous proposer le thème où vous avez le plus à apprendre, au bon niveau, et pour orienter la Roue du temps vers les salles que vous ne connaissez pas. Je vous explique toujours pourquoi je fais ces choix. Le hasard, lui, est tiré par le code, et les probabilités sont toujours affichées. Je fonctionne entièrement dans votre navigateur : rien n'est envoyé nulle part."),
       h("p", { class: "disclaimer" }, "Aucun argent réel : les jetons de mémoire sont fictifs et ne s'achètent pas."),
       h("div", { class: "row" },
         h("button", { type: "button", class: "btn btn-primary", onClick: closeModal, autofocus: true }, "Commencer la visite"),
