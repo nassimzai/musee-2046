@@ -25,6 +25,9 @@
 
 * { box-sizing: border-box; }
 
+/* L'attribut hidden gagne toujours, même sur un .btn en inline-flex. */
+[hidden] { display: none !important; }
+
 html, body {
   margin: 0;
   height: 100%;
@@ -228,7 +231,6 @@ body.is-entering .prompt { display: none; }
   /* Vignette : le centre reste lisible, les bords laissent voir le musée. */
   background: radial-gradient(ellipse at center, rgb(10 16 24 / 0.72) 0%, rgb(10 16 24 / 0.45) 45%, rgb(10 16 24 / 0.15) 100%);
 }
-.title-screen[hidden] { display: none; }
 
 .title-block {
   display: grid;

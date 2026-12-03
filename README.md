@@ -2,6 +2,8 @@
 
 Projet de l'équipe 9 (IUT de Bayonne et du Pays Basque) pour la **Nuit de l'Info 2026**.
 
+**Démo en ligne : https://musee-2046-black.vercel.app/**
+
 Le sujet national demande un **musée des réussites de l'Humanité entre 2006 et 2046**. Le nôtre se visite comme un petit jeu vidéo en vue de dessus. On peut aussi tout parcourir depuis un plan accessible, sans se déplacer. Fortuna, une croupière IA, transforme la visite en partie de casino avec de faux jetons (défi CGI « All in sur l'expérience utilisateur », voir [CASINO.md](CASINO.md)).
 
 ## Lancer le projet

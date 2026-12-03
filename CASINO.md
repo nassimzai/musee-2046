@@ -57,4 +57,4 @@ Choix de conception :
 
 ## e) Lancer le projet
 
-Voir le [README](README.md) : `npm install` puis `npm run dev`. Lien du site en ligne : *à compléter après le déploiement*.
+Voir le [README](README.md) : `npm install` puis `npm run dev`. Démo en ligne : **https://musee-2046-black.vercel.app/** · Code : https://github.com/nassimzai/musee-2046
