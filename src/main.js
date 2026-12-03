@@ -1,15 +1,17 @@
 import Phaser from "phaser";
+import "@fontsource/pixelify-sans/400.css";
+import "@fontsource/pixelify-sans/700.css";
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "./styles.css";
 import { MuseumScene } from "./game/MuseumScene.js";
 import { attachScene, interact } from "./router.js";
-import { getState } from "./state.js";
 import { initKonami } from "./fx/konami.js";
 import { isModalOpen } from "./ui/dom.js";
 import { announceRoom, initHud, showPrompt } from "./ui/hud.js";
-import { openWelcome } from "./ui/welcome.js";
+import { initTitle, isTitleActive } from "./ui/title.js";
 
 const scene = new MuseumScene({
-  isBusy: isModalOpen,
+  isBusy: () => isModalOpen() || isTitleActive(),
   onNearby: showPrompt,
   onInteract: interact,
   onEnterRoom: announceRoom,
@@ -29,5 +31,4 @@ new Phaser.Game({
 
 initHud();
 initKonami();
-document.getElementById("game").focus();
-if (!getState().welcomed) openWelcome();
+initTitle(scene);

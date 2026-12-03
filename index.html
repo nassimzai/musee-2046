@@ -8,18 +8,18 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Musée 2046 — Faites vos jeux</title>
   </head>
-  <body>
-    <button type="button" class="skip-link" id="skip-to-plan">Ouvrir le plan du musée (accès direct, sans se déplacer)</button>
+  <body class="is-title">
+    <button type="button" class="btn btn-primary skip-link" id="skip-to-plan">Ouvrir le plan du musée (accès direct, sans se déplacer)</button>
 
     <header class="topbar">
       <div class="brand">
-        <span class="chip-icon" aria-hidden="true"></span>
+        <img class="chip-img" src="/assets/ui/chip-20.png" alt="" />
         <span class="brand-name">Musée <strong>2046</strong></span>
         <span class="brand-sub">Faites vos jeux</span>
       </div>
 
       <div class="wallet" title="Jetons de mémoire : une monnaie fictive, gagnée en visitant le musée.">
-        <span class="chip-icon small" aria-hidden="true"></span>
+        <img class="chip-img" src="/assets/ui/chip-10.png" alt="" />
         <span><strong id="jetons">0</strong> <span class="wallet-label">jetons de mémoire</span></span>
       </div>
 
@@ -39,7 +39,26 @@
         tabindex="0"
         aria-label="Musée en vue de dessus. Déplacez-vous avec les flèches ou Z Q S D, interagissez avec E, Entrée ou Espace. Le plan du musée donne accès au même contenu sans se déplacer."
       ></div>
-      <p id="prompt" class="prompt" hidden></p>
+      <p id="prompt" class="prompt frame" hidden></p>
+
+      <section id="title-screen" class="title-screen" aria-labelledby="title-heading" hidden>
+        <div class="title-block">
+          <p class="title-kicker">Le musée des réussites de l'Humanité · 2006 → 2046</p>
+          <h2 id="title-heading" class="title-logo">
+            <img class="title-chip" src="/assets/ui/chip-20.png" alt="" />
+            <span>Musée <strong>2046</strong></span>
+          </h2>
+          <p class="title-sub">Faites vos jeux</p>
+          <div class="title-menu">
+            <button type="button" id="title-start" class="btn btn-primary btn-large">Entrer dans le musée</button>
+            <button type="button" id="title-plan" class="btn">Plan du musée (sans se déplacer)</button>
+            <button type="button" id="title-reset" class="btn btn-ghost" hidden>Nouvelle visite</button>
+          </div>
+          <p id="title-save" class="title-save"></p>
+          <p class="title-press" aria-hidden="true"><kbd>Entrée</kbd> pour commencer</p>
+        </div>
+        <p class="title-foot">Aucun argent réel : les jetons de mémoire sont fictifs. Nuit de l'Info 2026.</p>
+      </section>
     </main>
 
     <div id="sr-live" class="sr-only" aria-live="polite"></div>

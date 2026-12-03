@@ -39,7 +39,8 @@ export function openBluffTable() {
         ECONOMY.bets.map((bet, i) =>
           h("label", { class: "bet" },
             h("input", { type: "radio", name: "bet", value: String(bet), disabled: bet > state.jetons, checked: i === 0 }),
-            h("span", { class: "chip" }, String(bet)))),
+            h("img", { src: `/assets/ui/chip-${bet}.png`, alt: "" }),
+            h("span", { class: "chip-label" }, `${bet} jetons`))),
       ),
     ),
     h("button", { type: "submit", class: "btn btn-primary" }, "Distribuer"),

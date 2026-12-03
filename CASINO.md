@@ -47,7 +47,8 @@ Choix de conception :
 
 - [x] Page 404 thématisée : « Mise perdue », trois cartes dont celle du milieu est vide (`public/404.html`)
 - [x] Easter egg : code Konami (↑ ↑ ↓ ↓ ← → ← → B A) qui déclenche un « 777 » à +77 jetons
-- [x] Avatar thématisé : le visiteur porte un badge jeton, et Fortuna une visière de croupière et un nœud papillon
+- [x] Vrais jetons et vraies cartes de casino en pixel art : mises de 5, 10 et 20 jetons, portefeuille, souvenirs face cachée au dos or, pluie de jetons du jackpot (packs Kenney CC0, voir [CREDITS.md](CREDITS.md))
+- [x] Cadres de fenêtres façon tapis et boutons de borne d'arcade, police pixel Pixelify Sans
 - [x] Sons de casino (pièce, gain, perte, jackpot), synthétisés et coupés par défaut
 - [x] Mode aléatoire : la Roue du temps choisit la prochaine visite
 - [x] Pluie de jetons au jackpot (désactivée si les animations sont réduites)

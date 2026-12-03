@@ -59,8 +59,9 @@ export function isModalOpen() {
 modal.addEventListener("close", () => {
   const callback = onClose;
   onClose = null;
+  // Sur l'écran titre, le jeu n'a pas encore la main : le rappel choisit où va le focus.
+  if (!document.body.classList.contains("is-title")) document.getElementById("game").focus();
   callback?.();
-  document.getElementById("game").focus();
 });
 
 /** Annonce un message aux lecteurs d'écran (région aria-live). */
@@ -72,7 +73,7 @@ export function announce(message) {
 /** Notification visuelle éphémère, doublée d'une annonce vocale. */
 export function toast(message, kind = "info") {
   announce(message);
-  const el = h("div", { class: `toast toast-${kind}` }, message);
+  const el = h("div", { class: `toast frame toast-${kind}` }, message);
   toasts.append(el);
   setTimeout(() => el.remove(), 3500);
 }

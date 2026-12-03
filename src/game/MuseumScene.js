@@ -1,32 +1,28 @@
 import Phaser from "phaser";
-import { DOORS, ITEMS, MAP_H, MAP_W, ROOMS, SPAWN, TILE, roomAt } from "../data/museum.js";
+import { DECOR, ITEMS, MAP_H, MAP_W, ROOMS, SPAWN, TILE, roomAt } from "../data/museum.js";
 import { getState, subscribe, update } from "../state.js";
 import { prefersReducedMotion } from "../fx/motion.js";
-import { createTextures, TILE_DOOR, TILE_WALL, floorTile } from "./textures.js";
+import { COLLIDING_TILES, buildGrid, preloadAssets } from "./assets.js";
 
 const SPEED = 80; // pixels par seconde
 const REACH = 24; // distance d'interaction, en pixels
+const TOUR_STEP = 5200; // durée de chaque travelling de l'écran titre, en ms
+const ENTER_DURATION = 1100; // plongée de la caméra vers le visiteur, en ms
 
-/** Grille de tuiles : murs partout, puis on creuse les salles et les portes. */
-function buildGrid() {
-  const grid = Array.from({ length: MAP_H }, () => Array(MAP_W).fill(TILE_WALL));
-  ROOMS.forEach((room, i) => {
-    for (let y = room.y; y < room.y + room.h; y++) {
-      for (let x = room.x; x < room.x + room.w; x++) grid[y][x] = floorTile(i);
-    }
-  });
-  for (const door of DOORS) grid[door.y][door.x] = TILE_DOOR;
-  return grid;
-}
+/** Itinéraire de la caméra pendant l'écran titre : le hall, puis chaque salle. */
+const TOUR = ["hall", "sante", "espace", "hasard", "numerique", "climat"].map((id) => {
+  const room = ROOMS.find((r) => r.id === id);
+  return { x: (room.x + room.w / 2) * TILE, y: (room.y + room.h / 2) * TILE };
+});
 
-/** Texture et emprise au sol de chaque type d'objet. */
+/** Texture et emprise au sol (en tuiles) de chaque type d'objet. */
 function spriteFor(item) {
   switch (item.kind) {
     case "fortuna": return { key: "fortuna", width: 1 };
     case "bluff": return { key: "table", width: 2 };
     case "wheel": return { key: "wheel", width: 1 };
     default:
-      if (item.future) return { key: getState().revealed[item.id] ? "card-front" : "card-back", width: 1 };
+      if (item.future) return { key: `${getState().revealed[item.id] ? "souvenir" : "vitrine"}-${item.room}`, width: 1 };
       return { key: `pedestal-${item.room}`, width: 1 };
   }
 }
@@ -42,32 +38,38 @@ export class MuseumScene extends Phaser.Scene {
     this.hooks = { isBusy, onNearby, onInteract, onEnterRoom };
     this.nearby = null;
     this.currentRoom = null;
+    // Mode « vitrine » : la caméra visite seule le musée derrière l'écran titre.
+    this.attract = true;
+    this.pendingEnter = null;
+  }
+
+  preload() {
+    preloadAssets(this);
   }
 
   create() {
-    createTextures(this);
-
     const map = this.make.tilemap({ data: buildGrid(), tileWidth: TILE, tileHeight: TILE });
     const tiles = map.addTilesetImage("tiles");
     const layer = map.createLayer(0, tiles, 0, 0);
-    layer.setCollision(TILE_WALL);
+    layer.setCollision(COLLIDING_TILES);
 
     this.player = this.physics.add.sprite(SPAWN.x * TILE, SPAWN.y * TILE, "visitor").setOrigin(0.5, 1);
-    this.player.body.setSize(8, 5).setOffset(2, 11);
+    this.player.body.setSize(8, 5).setOffset(4, 11);
     this.physics.add.collider(this.player, layer);
 
     this.objects = this.physics.add.staticGroup();
     this.sprites = new Map();
     this.markers = new Map();
     for (const item of ITEMS) this.placeItem(item);
+    for (const decor of DECOR) this.placeStatic(decor.key, decor.tx, decor.ty, 1);
     this.physics.add.collider(this.player, this.objects);
 
     const camera = this.cameras.main;
     camera.setBounds(0, 0, MAP_W * TILE, MAP_H * TILE);
     camera.setRoundPixels(true);
-    camera.startFollow(this.player, true, 0.15, 0.15);
     this.fitCamera();
     this.scale.on("resize", () => this.fitCamera());
+    this.startTour();
 
     // Pas de capture : les touches restent utilisables dans les boutons et la fenêtre de dialogue.
     this.keys = this.input.keyboard.addKeys("UP,DOWN,LEFT,RIGHT,Z,Q,S,D,W,A", false);
@@ -75,26 +77,86 @@ export class MuseumScene extends Phaser.Scene {
 
     this.unsubscribe = subscribe(() => this.refreshItems());
     this.events.once("shutdown", () => this.unsubscribe());
+    if (this.pendingEnter) this.enterMuseum(this.pendingEnter);
+  }
+
+  /** Zoom de jeu : des pixels entiers, une quinzaine de tuiles visibles en largeur. */
+  playZoom() {
+    const { width, height } = this.scale;
+    return Phaser.Math.Clamp(Math.floor(Math.min(width / (TILE * 15), height / (TILE * 10))), 2, 4);
   }
 
   fitCamera() {
+    if (this.entering) return;
+    const zoom = this.playZoom();
+    // Sur l'écran titre, on recule d'un cran pour montrer davantage du musée,
+    // sans jamais laisser voir le vide autour de la carte.
     const { width, height } = this.scale;
-    const zoom = Phaser.Math.Clamp(Math.floor(Math.min(width / (TILE * 15), height / (TILE * 10))), 2, 4);
-    this.cameras.main.setZoom(zoom);
+    const cover = Math.ceil(Math.max(width / (MAP_W * TILE), height / (MAP_H * TILE)));
+    this.cameras.main.setZoom(this.attract ? Math.max(zoom - 1, cover) : zoom);
   }
 
-  placeItem(item) {
-    const { key, width } = spriteFor(item);
-    const x = (item.tx + width / 2) * TILE;
-    const y = (item.ty + 1) * TILE;
+  /** Travelling en boucle d'une salle à l'autre (plan fixe si les animations sont réduites). */
+  startTour() {
+    const camera = this.cameras.main;
+    camera.centerOn(TOUR[0].x, TOUR[0].y);
+    if (prefersReducedMotion()) return;
+    let index = 0;
+    const next = () => {
+      if (!this.attract) return;
+      index = (index + 1) % TOUR.length;
+      camera.pan(TOUR[index].x, TOUR[index].y, TOUR_STEP, "Sine.easeInOut", true, (_cam, progress) => {
+        if (progress === 1) next();
+      });
+    };
+    next();
+  }
+
+  /** Quitte l'écran titre : la caméra plonge sur le visiteur, puis le rend jouable. */
+  enterMuseum({ instant = false, onDone } = {}) {
+    if (!this.player) {
+      this.pendingEnter = { instant, onDone };
+      return;
+    }
+    this.attract = false;
+    const camera = this.cameras.main;
+    const finish = () => {
+      this.entering = false;
+      camera.startFollow(this.player, true, 0.15, 0.15);
+      this.fitCamera();
+      onDone?.();
+    };
+    if (instant || prefersReducedMotion()) {
+      camera.panEffect.reset();
+      camera.centerOn(this.player.x, this.player.y);
+      finish();
+      return;
+    }
+    this.entering = true;
+    camera.pan(this.player.x, this.player.y - 8, ENTER_DURATION, "Cubic.easeInOut", true);
+    camera.zoomTo(this.playZoom(), ENTER_DURATION, "Cubic.easeInOut", true, (_cam, progress) => {
+      if (progress === 1) finish();
+    });
+  }
+
+  /** Pose un objet bloquant, ancré en bas de sa tuile ; seule sa base (8 px) fait obstacle. */
+  placeStatic(key, tx, ty, width) {
+    const x = (tx + width / 2) * TILE;
+    const y = (ty + 1) * TILE;
     const sprite = this.objects.create(x, y, key).setOrigin(0.5, 1).setDepth(y);
     sprite.body.setSize(sprite.width - 4, 8, false);
     sprite.body.setOffset(2, sprite.height - 8);
     sprite.refreshBody();
+    return sprite;
+  }
+
+  placeItem(item) {
+    const { key, width } = spriteFor(item);
+    const sprite = this.placeStatic(key, item.tx, item.ty, width);
     this.sprites.set(item.id, sprite);
 
     // Petit losange doré au-dessus de ce qui reste à découvrir.
-    const marker = this.add.rectangle(x, y - sprite.height - 4, 3, 3, 0xf5c84c).setAngle(45).setDepth(10_000);
+    const marker = this.add.rectangle(sprite.x, sprite.y - sprite.height - 4, 3, 3, 0xfecd3c).setAngle(45).setDepth(10_000);
     if (!prefersReducedMotion()) {
       this.tweens.add({ targets: marker, y: marker.y - 2, duration: 700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     }
@@ -106,7 +168,7 @@ export class MuseumScene extends Phaser.Scene {
     for (const item of ITEMS) {
       const sprite = this.sprites.get(item.id);
       if (!sprite) continue;
-      if (item.future) sprite.setTexture(state.revealed[item.id] ? "card-front" : "card-back");
+      if (item.future) sprite.setTexture(spriteFor(item).key);
       const done = item.kind !== "exhibit"
         || (item.future ? Boolean(state.revealed[item.id]) : item.id in state.answered);
       this.markers.get(item.id).setVisible(!done);
@@ -114,7 +176,7 @@ export class MuseumScene extends Phaser.Scene {
   }
 
   handleKey(event) {
-    if (this.hooks.isBusy()) return;
+    if (this.attract || this.entering || this.hooks.isBusy()) return;
     // Entrée ou Espace sur un bouton de l'interface ne doivent pas déclencher le jeu en plus.
     if (event.target instanceof Element && event.target.closest("button, a, input, select, textarea, dialog")) return;
     if (["KeyE", "Enter", "Space"].includes(event.code) && this.nearby) {
@@ -133,7 +195,7 @@ export class MuseumScene extends Phaser.Scene {
 
   update() {
     const body = this.player.body;
-    if (this.hooks.isBusy()) {
+    if (this.attract || this.entering || this.hooks.isBusy()) {
       body.setVelocity(0, 0);
       return;
     }
@@ -146,6 +208,10 @@ export class MuseumScene extends Phaser.Scene {
     body.setVelocity(velocity.x, velocity.y);
     if (dx !== 0) this.player.setFlipX(dx < 0);
     this.player.setDepth(this.player.y);
+
+    // Petit rebond de marche : les personnages Kenney n'ont qu'une image.
+    const moving = dx !== 0 || dy !== 0;
+    this.player.setAngle(moving && !prefersReducedMotion() ? Math.sin(this.time.now / 70) * 6 : 0);
 
     this.detectRoom();
     this.detectNearby();

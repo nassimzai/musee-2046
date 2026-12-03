@@ -11,7 +11,7 @@ export function celebrate(title, subtitle) {
   const overlay = document.createElement("div");
   overlay.className = "jackpot";
   overlay.setAttribute("aria-hidden", "true");
-  overlay.innerHTML = `<div class="jackpot-card"><p class="jackpot-title"></p><p class="jackpot-sub"></p></div>`;
+  overlay.innerHTML = `<div class="jackpot-card frame"><p class="jackpot-title"></p><p class="jackpot-sub"></p></div>`;
   overlay.querySelector(".jackpot-title").textContent = title;
   overlay.querySelector(".jackpot-sub").textContent = subtitle;
   if (!prefersReducedMotion()) {

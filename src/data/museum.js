@@ -36,6 +36,13 @@ export const DOORS = [
 
 export const SPAWN = { x: 17.5, y: 21 };
 
+/** Décor sans interaction (plantes), en tuiles. Bloque le passage comme les autres objets. */
+export const DECOR = [
+  { key: "plant", tx: 13, ty: 15 }, { key: "plant", tx: 22, ty: 15 },
+  { key: "plant", tx: 13, ty: 22 }, { key: "plant", tx: 22, ty: 22 },
+  { key: "plant", tx: 13, ty: 1 }, { key: "plant", tx: 22, ty: 1 },
+];
+
 /**
  * Tous les objets avec lesquels on interagit. `kind` décide de ce qui s'ouvre (voir router.js).
  * Pour les œuvres réelles, `answer` est l'index de la bonne réponse dans `choices`.

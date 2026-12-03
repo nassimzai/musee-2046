@@ -40,13 +40,18 @@ Sur Vercel, importer le dépôt et ajouter `ANTHROPIC_API_KEY` dans les variable
 | Dossier | Rôle |
 |---|---|
 | `src/data/` | Contenu du musée : salles, œuvres, questions, textes de secours |
-| `src/game/` | Monde Phaser : carte, déplacements, collisions, sprites dessinés en code |
+| `src/game/` | Monde Phaser : carte, déplacements, collisions, placement des sprites |
+| `public/assets/` | Tuiles, sprites et éléments d'interface (Kenney, CC0), générés par `tools/build-assets.py` |
 | `src/ui/` | Interface HTML accessible : fiches, jeux, plan, barre du haut |
 | `src/ai/` | Client IA et profil du visiteur (niveau, thème, probabilités de la roue) |
 | `src/fx/` | Sons, jackpots, easter egg, préférences d'animation |
 | `src/router.js` | Lien unique entre la carte et l'interface |
 | `server/fortuna.js` | Appels au modèle (Claude), avec schémas JSON stricts |
 | `api/fortuna.js` | Fonction serverless Vercel |
+
+## Graphismes
+
+Pixel art libre de droit : packs Kenney (CC0) recolorés dans la palette du musée, polices Pixelify Sans et Bricolage Grotesque (OFL). Détail des sources, licences et de la commande de régénération dans [CREDITS.md](CREDITS.md).
 
 ## Ajouter une œuvre
 
@@ -60,4 +65,6 @@ Ajouter un objet dans `ITEMS` (`src/data/museum.js`), avec une position libre da
 - Annonces pour lecteurs d'écran : changement de salle, gains de jetons, résultats.
 - `prefers-reduced-motion` respecté : roue sans rotation, pas de pluie de jetons ni d'oscillation des repères.
 - Sons coupés par défaut.
-- Contrastes AA, cibles d'au moins 44 px, focus visible.
+- Contrastes AA, focus visible, boutons d'au moins 36 px de haut (44 px pour les boutons principaux).
+- Police pixel réservée aux titres et boutons : les textes longs sont en Bricolage Grotesque, plus lisible.
+- Écran titre : le bouton « Plan du musée » y donne aussi accès à tout le contenu sans se déplacer ; le travelling de la caméra est désactivé si les animations sont réduites.
