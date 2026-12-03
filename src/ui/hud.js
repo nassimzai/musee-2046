@@ -5,26 +5,34 @@ import { announce } from "./dom.js";
 import { openPlan } from "./plan.js";
 import { openWelcome } from "./welcome.js";
 
-const AI_LABELS = {
-  local: "IA : Fortuna locale",
-  llm: "IA : Fortuna + modèle de langage",
-};
-
-/** Barre du haut : solde de jetons, plan, aide, son, statut de l'IA. */
+/** HUD de jeu : jetons en haut à droite, son et aide en haut à gauche sous la minimap. */
 export function initHud() {
   const jetons = document.getElementById("jetons");
+  const delta = document.getElementById("jetons-delta");
   let previous = getState().jetons;
+  let hideDelta = null;
+
   subscribe((state) => {
     jetons.textContent = String(state.jetons);
-    if (state.jetons !== previous && !prefersReducedMotion()) {
+    const change = state.jetons - previous;
+    previous = state.jetons;
+    if (!change) return;
+
+    // Le gain ou la perte s'affiche un instant sous le compteur, puis s'efface.
+    delta.textContent = change > 0 ? `+${change}` : `−${-change}`;
+    delta.dataset.sign = change > 0 ? "plus" : "minus";
+    delta.classList.remove("is-visible");
+    void delta.offsetWidth;
+    delta.classList.add("is-visible");
+    clearTimeout(hideDelta);
+    hideDelta = setTimeout(() => delta.classList.remove("is-visible"), 1800);
+    if (!prefersReducedMotion()) {
       jetons.classList.remove("bump");
-      void jetons.offsetWidth; // relance l'animation
+      void jetons.offsetWidth;
       jetons.classList.add("bump");
     }
-    previous = state.jetons;
   });
 
-  document.getElementById("btn-plan").addEventListener("click", openPlan);
   document.getElementById("skip-to-plan").addEventListener("click", openPlan);
   document.getElementById("btn-help").addEventListener("click", openWelcome);
 
@@ -32,20 +40,15 @@ export function initHud() {
   const renderSound = () => {
     const on = getState().sound;
     soundButton.setAttribute("aria-pressed", String(on));
-    soundButton.textContent = on ? "Son : activé" : "Son : coupé";
+    soundButton.title = on ? "Couper le son" : "Activer le son";
+    soundButton.dataset.on = String(on);
   };
   renderSound();
   soundButton.addEventListener("click", () => {
     update((s) => (s.sound = !s.sound));
     renderSound();
+    announce(getState().sound ? "Son activé." : "Son coupé.");
     play("coin");
-  });
-
-  const pill = document.getElementById("ai-status");
-  pill.title = "Fortuna tourne dans votre navigateur : aucune donnée envoyée.";
-  window.addEventListener("fortuna-status", ({ detail }) => {
-    pill.dataset.status = detail;
-    pill.textContent = AI_LABELS[detail] ?? AI_LABELS.local;
   });
 }
 

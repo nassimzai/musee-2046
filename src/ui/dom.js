@@ -60,7 +60,9 @@ modal.addEventListener("close", () => {
   const callback = onClose;
   onClose = null;
   // Sur l'écran titre, le jeu n'a pas encore la main : le rappel choisit où va le focus.
-  if (!document.body.classList.contains("is-title")) document.getElementById("game").focus();
+  // Si une autre vue a déjà pris le focus (vitrine d'une œuvre), on ne le lui vole pas.
+  const focusLost = document.activeElement === document.body || modal.contains(document.activeElement);
+  if (!document.body.classList.contains("is-title") && focusLost) document.getElementById("game").focus();
   callback?.();
 });
 

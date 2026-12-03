@@ -4,32 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Musée 2046 : le musée des réussites de l'Humanité, de 2006 à 2046. Faites vos jeux avec Fortuna, la croupière IA." />
-    <meta name="theme-color" content="#0b1620" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#07050c" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <title>Musée 2046 — Faites vos jeux</title>
   </head>
   <body class="is-title">
     <button type="button" class="btn btn-primary skip-link" id="skip-to-plan">Ouvrir le plan du musée (accès direct, sans se déplacer)</button>
 
-    <header class="topbar">
-      <div class="brand">
-        <img class="chip-img" src="/assets/ui/chip-20.png" alt="" />
-        <span class="brand-name">Musée <strong>2046</strong></span>
-        <span class="brand-sub">Faites vos jeux</span>
+    <div class="hud" id="hud">
+      <div class="hud-left">
+        <button type="button" id="minimap" class="minimap" aria-label="Plan du musée vu du ciel (touche M)">
+          <canvas id="minimap-canvas" aria-hidden="true"></canvas>
+          <span id="minimap-player" class="map-player" aria-hidden="true"></span>
+          <kbd class="minimap-key" aria-hidden="true">M</kbd>
+        </button>
+        <div class="hud-buttons">
+          <button type="button" id="btn-sound" class="hud-btn" aria-pressed="false" aria-label="Son">
+            <svg class="icon-sound" viewBox="0 0 16 16" aria-hidden="true" shape-rendering="crispEdges">
+              <path d="M2 6h3l4-3v10l-4-3H2z" fill="currentColor" />
+              <path class="sound-waves" d="M11 6h1v4h-1zM13 4h1v8h-1z" fill="currentColor" />
+              <path class="sound-off" d="M11 5h1v1h1v1h1v-1h1v1h-1v1h-1v1h1v1h1v1h-1v-1h-1v1h-1v-1h1v-1h-1v-1h1V7h-1z" fill="currentColor" />
+            </svg>
+          </button>
+          <button type="button" id="btn-help" class="hud-btn" aria-label="Aide">?</button>
+        </div>
       </div>
 
-      <div class="wallet" title="Jetons de mémoire : une monnaie fictive, gagnée en visitant le musée.">
-        <img class="chip-img" src="/assets/ui/chip-10.png" alt="" />
-        <span><strong id="jetons">0</strong> <span class="wallet-label">jetons de mémoire</span></span>
+      <div class="hud-wallet" title="Jetons de mémoire : une monnaie fictive, gagnée en visitant le musée.">
+        <p class="hud-amount"><img class="chip-img" src="/assets/ui/chip-10.png" alt="" /><strong id="jetons">0</strong></p>
+        <p class="hud-label">jetons de mémoire</p>
+        <p id="jetons-delta" class="hud-delta" aria-hidden="true"></p>
       </div>
-
-      <nav class="actions" aria-label="Actions du musée">
-        <button type="button" id="btn-plan" class="btn btn-ghost">Plan du musée</button>
-        <button type="button" id="btn-help" class="btn btn-ghost">Aide</button>
-        <button type="button" id="btn-sound" class="btn btn-ghost" aria-pressed="false">Son : coupé</button>
-        <span id="ai-status" class="pill" data-status="local">IA : Fortuna locale</span>
-      </nav>
-    </header>
+    </div>
 
     <main class="stage">
       <h1 class="sr-only">Musée 2046, le musée des réussites de l'Humanité</h1>
@@ -41,14 +47,33 @@
       ></div>
       <p id="prompt" class="prompt frame" hidden></p>
 
+      <section id="viewer" class="viewer" role="dialog" aria-labelledby="viewer-title" aria-describedby="viewer-summary" tabindex="-1" hidden>
+        <div id="viewer-stage" class="viewer-stage" aria-hidden="true">
+          <div class="viewer-object"><img id="viewer-icon" alt="" width="16" height="16" /></div>
+          <img id="viewer-podium" class="viewer-podium" alt="" width="16" height="16" />
+        </div>
+        <div class="viewer-text">
+          <p id="viewer-eyebrow" class="viewer-eyebrow"></p>
+          <p id="viewer-year" class="viewer-year"></p>
+          <h2 id="viewer-title" class="viewer-title"></h2>
+          <p id="viewer-summary" class="viewer-summary"></p>
+          <p class="viewer-fact"><span>Le saviez-vous ?</span> <span id="viewer-fact"></span></p>
+          <div class="viewer-nav">
+            <button type="button" id="viewer-prev" class="viewer-btn" aria-label="Œuvre précédente de la salle">‹</button>
+            <span id="viewer-count" class="viewer-count"></span>
+            <button type="button" id="viewer-next" class="viewer-btn" aria-label="Œuvre suivante de la salle">›</button>
+            <button type="button" id="viewer-close" class="viewer-btn viewer-close">Retour au musée</button>
+          </div>
+          <p class="viewer-hint" aria-hidden="true"><kbd>←</kbd> <kbd>→</kbd> œuvre voisine · <kbd>E</kbd> ou <kbd>Échap</kbd> retour</p>
+        </div>
+      </section>
+
       <section id="title-screen" class="title-screen" aria-labelledby="title-heading" hidden>
         <div class="title-block">
           <p class="title-kicker">Le musée des réussites de l'Humanité · 2006 → 2046</p>
           <h2 id="title-heading" class="title-logo">
-            <img class="title-chip" src="/assets/ui/chip-20.png" alt="" />
-            <span>Musée <strong>2046</strong></span>
+            <img src="/brand/logo.webp" alt="Musée 2046" width="624" height="620" />
           </h2>
-          <p class="title-sub">Faites vos jeux</p>
           <div class="title-menu">
             <button type="button" id="title-start" class="btn btn-primary btn-large">Entrer dans le musée</button>
             <button type="button" id="title-plan" class="btn">Plan du musée (sans se déplacer)</button>
@@ -58,6 +83,21 @@
           <p class="title-press" aria-hidden="true"><kbd>Entrée</kbd> pour commencer</p>
         </div>
         <p class="title-foot">Aucun argent réel : les jetons de mémoire sont fictifs. Nuit de l'Info 2026.</p>
+      </section>
+
+      <section id="bigmap" class="bigmap" role="dialog" aria-labelledby="bigmap-title" tabindex="-1" hidden>
+        <div class="bigmap-head">
+          <h2 id="bigmap-title">Plan du musée</h2>
+          <p>Choisissez un objet pour vous y rendre.</p>
+        </div>
+        <div id="bigmap-frame" class="bigmap-frame">
+          <canvas id="bigmap-canvas" aria-hidden="true"></canvas>
+          <span id="bigmap-player" class="map-player" aria-hidden="true"></span>
+        </div>
+        <div class="bigmap-actions">
+          <button type="button" id="bigmap-list" class="viewer-btn">Liste des œuvres</button>
+          <button type="button" id="bigmap-close" class="viewer-btn">Fermer <kbd>M</kbd></button>
+        </div>
       </section>
     </main>
 

@@ -1,6 +1,8 @@
 # Crédits graphiques
 
-Tous les visuels du musée viennent de ressources libres de droit. Aucune image n'est générée par IA.
+Le logo (`public/brand/logo.webp`, repris pour le favicon) a été fourni par l'équipe.
+
+Tous les autres visuels (décor, personnages, objets, interface) viennent de ressources libres de droit.
 
 ## Images : Kenney (CC0, domaine public)
 
@@ -13,10 +15,11 @@ Packs créés par Kenney Vleugels ([kenney.nl](https://kenney.nl)), sous licence
 | Pixel UI Pack | Cadres des fenêtres, boutons, tapis de jeu | [kenney.nl/assets/pixel-ui-pack](https://kenney.nl/assets/pixel-ui-pack) |
 | Playing Cards Pack | Cartes face cachée et cartes révélées | [kenney.nl/assets/playing-cards-pack](https://kenney.nl/assets/playing-cards-pack) |
 | Boardgame Pack | Jetons de casino (mises, portefeuille, pluie du jackpot) | [kenney.nl/assets/boardgame-pack](https://kenney.nl/assets/boardgame-pack) |
+| 1-Bit Pack | Objets qui tournent dans la vitrine de chaque œuvre (cellule, comète, soleil, téléphone…) | [kenney.nl/assets/1-bit-pack](https://kenney.nl/assets/1-bit-pack) |
 
 Les packs ont été téléchargés depuis les pages de Kenney sur [OpenGameArt](https://opengameart.org/users/kenney), avec le fichier `License.txt` de chacun.
 
-Les couleurs ont été adaptées à la palette « casino de nuit » du musée (une teinte de sol par salle, murs bleu nuit, dos de carte or) par le script `tools/build-assets.py`, qui régénère `public/assets/` :
+Les couleurs ont été adaptées à la palette violette du logo (une teinte de sol par salle, pierre lavande, boutons et dos de carte violets, objets en blanc lavande) par le script `tools/build-assets.py`, qui régénère `public/assets/` :
 
 ```bash
 python tools/build-assets.py <dossier des packs Kenney décompressés>

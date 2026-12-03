@@ -1,4 +1,5 @@
 import { DOORS, MAP_H, MAP_W, ROOMS, TILE } from "../data/museum.js";
+import { getState } from "../state.js";
 
 /**
  * Graphismes : packs Kenney (CC0), recolorés par tools/build-assets.py dans public/assets/.
@@ -20,10 +21,22 @@ const WALL_TOP_TILES = [0, 1, 2, 3, 4, 5, 6, 7];
 /** Murs portant une bannière (positions de faces de mur, en tuiles). */
 const BANNERS = new Set(["14,0", "21,0", "15,14", "20,14", "4,12", "31,12"]);
 
-const SPRITES = [
+export const SPRITES = [
   "visitor", "fortuna", "table", "wheel", "plant",
   ...["sante", "espace", "climat", "numerique"].flatMap((room) => [`pedestal-${room}`, `vitrine-${room}`, `souvenir-${room}`]),
 ];
+
+/** Texture et emprise au sol (en tuiles) de chaque objet : partagé par la scène et la minimap. */
+export function spriteFor(item) {
+  switch (item.kind) {
+    case "fortuna": return { key: "fortuna", width: 1 };
+    case "bluff": return { key: "table", width: 2 };
+    case "wheel": return { key: "wheel", width: 1 };
+    default:
+      if (item.future) return { key: `${getState().revealed[item.id] ? "souvenir" : "vitrine"}-${item.room}`, width: 1 };
+      return { key: `pedestal-${item.room}`, width: 1 };
+  }
+}
 
 export function preloadAssets(scene) {
   scene.load.image("tiles", "/assets/tiles.png");

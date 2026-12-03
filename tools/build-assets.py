@@ -1,6 +1,6 @@
 """
 Génère public/assets/ à partir des packs Kenney (CC0), en les recolorant
-dans la palette « casino de nuit » du Musée 2046.
+dans la palette « néon violet » du logo du Musée 2046.
 
 Usage :
     python tools/build-assets.py <dossier-des-packs>
@@ -11,6 +11,7 @@ Le dossier doit contenir les archives Kenney extraites :
     playing-cards/  (Playing Cards Pack)
     boardgame/      (Boardgame Pack v2)
     pixel-ui/       (Pixel UI Pack)
+    onebit/         (1-Bit Pack 1.1)
 Chaque dossier peut contenir directement les fichiers, ou un sous-dossier « x ».
 
 Les indices de tuiles produits ici doivent rester alignés avec src/game/assets.js.
@@ -41,7 +42,7 @@ STONE_MID = (139, 155, 180)
 
 # Sols : rampe de 4 teintes (ombre → clair), valeurs moyennes pour garder les contours lisibles.
 FLOORS = {
-    "hall": [(52, 62, 90), (62, 74, 104), (72, 86, 118), (96, 112, 146)],
+    "hall": [(40, 32, 66), (48, 38, 78), (56, 44, 90), (80, 64, 118)],
     "sante": [(30, 76, 78), (36, 90, 90), (44, 104, 102), (66, 132, 124)],
     "climat": [(86, 74, 38), (100, 86, 44), (114, 98, 52), (146, 128, 76)],
     "espace": [(44, 46, 94), (54, 56, 110), (64, 66, 126), (88, 90, 156)],
@@ -58,7 +59,11 @@ GEMS = {
     "gold": [(190, 112, 16), (254, 205, 60), (255, 240, 170)],
 }
 
-NIGHT = {VOID: (18, 28, 42), INK: (10, 16, 24)}
+NIGHT = {VOID: (12, 8, 22), INK: (6, 4, 12)}
+
+# Pierre des murs et des socles : gris bleuté → gris lavande, accordé au logo.
+LAVENDER = {(192, 203, 220): (222, 212, 242), (139, 155, 180): (152, 138, 186), (38, 43, 68): (38, 26, 62),
+            (82, 96, 124): (86, 72, 120)}
 
 
 def sand_to(ramp):
@@ -209,22 +214,53 @@ def draw_wheel():
     return img
 
 
+# Objet exposé sur chaque socle : index de tuile dans le 1-Bit Pack (48 tuiles par ligne).
+ICONS = {
+    "ips": 695, "crispr": 558, "arnm": 479,            # santé : cellule, ciseaux, flacon
+    "philae": 556, "ondes": 607, "trou-noir": 1001,     # espace : comète, ondes, spirale
+    "paris": 401, "solaire": 555, "fusion": 605,        # climat : drapeau, soleil, étoile
+    "smartphone": 1021, "alphago": 1035, "alphafold": 683,  # numérique : téléphone, pierre de go, protéine
+}
+ICON_COLOR = (244, 236, 255)  # blanc lavande, le halo violet est ajouté en CSS
+
+
+def build_icons(packs):
+    sheet = Image.open(find_pack(packs, "onebit") / "Tilesheet" / "colored_transparent_packed.png").convert("RGBA")
+    icons = {}
+    for name, index in ICONS.items():
+        x, y = (index % 48) * T, (index // 48) * T
+        tile = sheet.crop((x, y, x + T, y + T))
+        px = tile.load()
+        for j in range(T):
+            for i in range(T):
+                if px[i, j][3]:
+                    px[i, j] = (*ICON_COLOR, 255)
+        icons[name] = tile
+    return icons
+
+
 def build_ui(packs):
     ui = {}
     nine = find_pack(packs, "pixel-ui") / "9-Slice"
     panel = Image.open(nine / "Ancient" / "grey.png").convert("RGBA")
     ui["panel"] = recolor(panel, {
-        (131, 135, 150): (24, 36, 52), (155, 157, 173): (92, 108, 136),
-        (114, 118, 133): (14, 22, 34), (97, 99, 116): (8, 12, 20),
+        (131, 135, 150): (22, 15, 36), (155, 157, 173): (96, 74, 140),
+        (114, 118, 133): (14, 9, 24), (97, 99, 116): (7, 5, 12),
     })
     ui["inlay"] = recolor(Image.open(nine / "Ancient" / "grey_inlay.png").convert("RGBA"), {
-        (131, 135, 150): (16, 26, 38), (114, 118, 133): (8, 12, 20),
+        (131, 135, 150): (16, 11, 28), (114, 118, 133): (7, 5, 12),
     })
-    for color in ("green", "yellow", "red"):
+    for color in ("green", "red"):
         for suffix in ("", "_pressed"):
             ui[f"btn-{color}{suffix}"] = Image.open(nine / "Colored" / f"{color}{suffix}.png").convert("RGBA")
-    slate = {(238, 238, 238): (58, 72, 98), (255, 255, 255): (84, 100, 130),
-             (213, 213, 213): (40, 52, 74), (170, 170, 170): (22, 30, 46)}
+    # Bouton principal : le violet néon du logo (à la place du jaune).
+    violet = {(255, 204, 0): (166, 107, 255), (255, 217, 72): (198, 152, 255),
+              (205, 164, 0): (122, 70, 214), (168, 134, 0): (84, 44, 160)}
+    for suffix in ("", "_pressed"):
+        yellow = Image.open(nine / "Colored" / f"yellow{suffix}.png").convert("RGBA")
+        ui[f"btn-violet{suffix}"] = recolor(yellow, violet)
+    slate = {(238, 238, 238): (52, 38, 82), (255, 255, 255): (78, 60, 118),
+             (213, 213, 213): (36, 26, 60), (170, 170, 170): (20, 14, 36)}
     for suffix in ("", "_pressed"):
         grey = Image.open(nine / "Colored" / f"grey{suffix}.png").convert("RGBA")
         ui[f"btn-slate{suffix}"] = recolor(grey, slate)
@@ -240,8 +276,8 @@ def build_ui(packs):
         img = img.crop(img.getbbox())
         if name == "card_back":
             # Dos de carte « casino de nuit » : fond bleu nuit, motif or, liseré ardoise.
-            img = recolor(img, {(199, 215, 236): (38, 43, 68), (255, 255, 255): (254, 205, 60),
-                                (77, 87, 102): (10, 16, 24)})
+            img = recolor(img, {(199, 215, 236): (40, 24, 70), (255, 255, 255): (198, 152, 255),
+                                (77, 87, 102): (7, 5, 12)})
         ui[name.replace("_", "-")] = img
 
     chips = find_pack(packs, "boardgame") / "PNG" / "Chips"
@@ -264,10 +300,14 @@ def main():
         shutil.rmtree(OUT)
     (OUT / "sprites").mkdir(parents=True)
     (OUT / "ui").mkdir(parents=True)
+    (OUT / "icons").mkdir(parents=True)
 
-    build_tiles(td).save(OUT / "tiles.png")
+    recolor(build_tiles(td), LAVENDER).save(OUT / "tiles.png")
     for name, img in build_sprites(td, tt).items():
-        recolor(img, NIGHT if name.startswith(("vitrine", "pedestal", "souvenir")) else {}).save(OUT / "sprites" / f"{name}.png")
+        mapping = {**NIGHT, **LAVENDER} if name.startswith(("vitrine", "pedestal", "souvenir")) else LAVENDER
+        recolor(img, mapping).save(OUT / "sprites" / f"{name}.png")
+    for name, img in build_icons(packs).items():
+        img.save(OUT / "icons" / f"{name}.png")
     ui = build_ui(packs)
     for name, img in ui.items():
         img.save(OUT / "ui" / f"{name}.png")

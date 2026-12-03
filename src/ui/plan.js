@@ -13,8 +13,7 @@ export function openPlan() {
   const statusOf = (item) => {
     if (item.kind !== "exhibit") return "";
     if (item.future) return state.revealed[item.id] ? "reconstitué" : "carte face cachée";
-    if (item.id in state.answered) return state.answered[item.id] ? "question réussie" : "question tentée";
-    return state.visited.includes(item.id) ? "lu" : "à découvrir";
+    return state.visited.includes(item.id) ? "vue" : "à découvrir";
   };
 
   const labelOf = (item) => {

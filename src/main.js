@@ -9,9 +9,12 @@ import { initKonami } from "./fx/konami.js";
 import { isModalOpen } from "./ui/dom.js";
 import { announceRoom, initHud, showPrompt } from "./ui/hud.js";
 import { initTitle, isTitleActive } from "./ui/title.js";
+import { isViewerOpen } from "./ui/viewer.js";
+import { initMinimap, isBigmapOpen, updatePlayerOnMap } from "./ui/minimap.js";
 
 const scene = new MuseumScene({
-  isBusy: () => isModalOpen() || isTitleActive(),
+  isBusy: () => isModalOpen() || isTitleActive() || isViewerOpen() || isBigmapOpen(),
+  onMove: updatePlayerOnMap,
   onNearby: showPrompt,
   onInteract: interact,
   onEnterRoom: announceRoom,
@@ -21,7 +24,7 @@ attachScene(scene);
 new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",
-  backgroundColor: "#0b1620",
+  backgroundColor: "#07050c",
   pixelArt: true,
   roundPixels: true,
   scale: { mode: Phaser.Scale.RESIZE, width: "100%", height: "100%" },
@@ -30,5 +33,6 @@ new Phaser.Game({
 });
 
 initHud();
+initMinimap();
 initKonami();
 initTitle(scene);

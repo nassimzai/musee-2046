@@ -183,7 +183,7 @@ export function roomAt(tx, ty) {
 export const ECONOMY = {
   start: 20,
   visit: 2,          // première ouverture d'une fiche
-  quiz: 10,          // bonne réponse à la question d'une œuvre
+  quiz: 10,          // réservé au futur système de casino (les questions des œuvres ne sont plus affichées)
   reveal: 15,        // reconstituer un souvenir du futur
   roomJackpot: 30,   // salle complétée
   konami: 77,        // easter egg

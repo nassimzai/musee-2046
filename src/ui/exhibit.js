@@ -1,77 +1,15 @@
 import { ECONOMY, EXHIBITS, roomById } from "../data/museum.js";
 import { rebuildSouvenir } from "../ai/fortuna.js";
-import { addJetons, getState, spendJetons, update } from "../state.js";
+import { getState, spendJetons, update } from "../state.js";
 import { checkJackpots } from "../fx/jackpot.js";
 import { play } from "../fx/sound.js";
-import { h, openModal, toast } from "./dom.js";
+import { h, openModal } from "./dom.js";
+import { openViewer } from "./viewer.js";
 
-/** Ouvre la fiche d'une œuvre : réelle (lecture + question) ou souvenir du futur (carte à retourner). */
+/** Ouvre une œuvre : réelle (vitrine qui tourne) ou souvenir du futur (carte à retourner). */
 export function openExhibit(item) {
   if (item.future) openSouvenir(item);
-  else openRealExhibit(item);
-}
-
-function openRealExhibit(item) {
-  const room = roomById(item.room);
-  if (!getState().visited.includes(item.id)) {
-    update((s) => s.visited.push(item.id));
-    addJetons(ECONOMY.visit);
-    toast(`Première visite : +${ECONOMY.visit} jetons`, "gain");
-    play("coin");
-  }
-
-  openModal({
-    eyebrow: `${room.name} · ${item.year}`,
-    title: item.title,
-    content: [
-      h("p", { class: "lead" }, item.summary),
-      h("p", { class: "fact" }, h("strong", {}, "Le saviez-vous ? "), item.fact),
-      quizBlock(item),
-    ],
-  });
-}
-
-function quizBlock(item) {
-  const previous = getState().answered[item.id];
-  if (previous !== undefined) {
-    return h("p", { class: `result ${previous ? "is-win" : "is-loss"}` },
-      previous ? "Question réussie ✓" : "Question tentée. ",
-      previous ? "" : `Bonne réponse : ${item.choices[item.answer]}.`);
-  }
-
-  const name = `quiz-${item.id}`;
-  const feedback = h("p", { class: "result", role: "status" });
-  const form = h("form", { class: "quiz" },
-    h("fieldset", {},
-      h("legend", {}, `${item.question} `, h("span", { class: "badge" }, `+${ECONOMY.quiz} jetons`)),
-      item.choices.map((choice, index) =>
-        h("label", { class: "choice" },
-          h("input", { type: "radio", name, value: String(index), required: true }),
-          h("span", {}, choice))),
-    ),
-    h("button", { type: "submit", class: "btn btn-primary" }, "Valider ma réponse"),
-    feedback,
-  );
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const picked = Number(new FormData(form).get(name));
-    const correct = picked === item.answer;
-    update((s) => (s.answered[item.id] = correct));
-    form.querySelectorAll("input, button").forEach((el) => (el.disabled = true));
-    if (correct) {
-      addJetons(ECONOMY.quiz);
-      play("win");
-      feedback.className = "result is-win";
-      feedback.textContent = `Exact ! +${ECONOMY.quiz} jetons de mémoire.`;
-    } else {
-      play("lose");
-      feedback.className = "result is-loss";
-      feedback.textContent = `Raté : la bonne réponse était « ${item.choices[item.answer]} ».`;
-    }
-    checkJackpots(item.room);
-  });
-  return form;
+  else openViewer(item);
 }
 
 /** Œuvres réelles de la salle, envoyées à l'IA comme ancrage du souvenir imaginé. */
@@ -111,7 +49,7 @@ function openSouvenir(item) {
       h("div", { class: "card3d", "aria-hidden": "true" }, h("div", { class: "card-face card-back" })),
       h("p", { class: "lead" }, "Ce souvenir de votre voyage en 2046 s'est effacé. Fortuna peut le reconstituer à partir des œuvres de cette salle."),
       button,
-      canPay ? null : h("p", { class: "hint" }, `Il vous faut ${ECONOMY.reveal} jetons. Gagnez-en en lisant les œuvres et en répondant à leurs questions.`),
+      canPay ? null : h("p", { class: "hint" }, `Il vous faut ${ECONOMY.reveal} jetons. Gagnez-en en découvrant les œuvres du musée.`),
       status,
     ],
   });

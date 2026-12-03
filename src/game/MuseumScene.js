@@ -2,7 +2,7 @@ import Phaser from "phaser";
 import { DECOR, ITEMS, MAP_H, MAP_W, ROOMS, SPAWN, TILE, roomAt } from "../data/museum.js";
 import { getState, subscribe, update } from "../state.js";
 import { prefersReducedMotion } from "../fx/motion.js";
-import { COLLIDING_TILES, buildGrid, preloadAssets } from "./assets.js";
+import { COLLIDING_TILES, buildGrid, preloadAssets, spriteFor } from "./assets.js";
 
 const SPEED = 80; // pixels par seconde
 const REACH = 24; // distance d'interaction, en pixels
@@ -15,27 +15,15 @@ const TOUR = ["hall", "sante", "espace", "hasard", "numerique", "climat"].map((i
   return { x: (room.x + room.w / 2) * TILE, y: (room.y + room.h / 2) * TILE };
 });
 
-/** Texture et emprise au sol (en tuiles) de chaque type d'objet. */
-function spriteFor(item) {
-  switch (item.kind) {
-    case "fortuna": return { key: "fortuna", width: 1 };
-    case "bluff": return { key: "table", width: 2 };
-    case "wheel": return { key: "wheel", width: 1 };
-    default:
-      if (item.future) return { key: `${getState().revealed[item.id] ? "souvenir" : "vitrine"}-${item.room}`, width: 1 };
-      return { key: `pedestal-${item.room}`, width: 1 };
-  }
-}
-
 /**
  * La scène ne gère que le monde : déplacements, collisions, détection de l'objet le plus proche.
  * Tout ce qui se lit ou se joue s'ouvre dans l'interface HTML (plus accessible qu'un canvas),
  * via les callbacks fournis par main.js.
  */
 export class MuseumScene extends Phaser.Scene {
-  constructor({ isBusy, onNearby, onInteract, onEnterRoom }) {
+  constructor({ isBusy, onNearby, onInteract, onEnterRoom, onMove }) {
     super("museum");
-    this.hooks = { isBusy, onNearby, onInteract, onEnterRoom };
+    this.hooks = { isBusy, onNearby, onInteract, onEnterRoom, onMove };
     this.nearby = null;
     this.currentRoom = null;
     // Mode « vitrine » : la caméra visite seule le musée derrière l'écran titre.
@@ -156,7 +144,7 @@ export class MuseumScene extends Phaser.Scene {
     this.sprites.set(item.id, sprite);
 
     // Petit losange doré au-dessus de ce qui reste à découvrir.
-    const marker = this.add.rectangle(sprite.x, sprite.y - sprite.height - 4, 3, 3, 0xfecd3c).setAngle(45).setDepth(10_000);
+    const marker = this.add.rectangle(sprite.x, sprite.y - sprite.height - 4, 3, 3, 0xc99bff).setAngle(45).setDepth(10_000);
     if (!prefersReducedMotion()) {
       this.tweens.add({ targets: marker, y: marker.y - 2, duration: 700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
     }
@@ -170,7 +158,7 @@ export class MuseumScene extends Phaser.Scene {
       if (!sprite) continue;
       if (item.future) sprite.setTexture(spriteFor(item).key);
       const done = item.kind !== "exhibit"
-        || (item.future ? Boolean(state.revealed[item.id]) : item.id in state.answered);
+        || (item.future ? Boolean(state.revealed[item.id]) : state.visited.includes(item.id));
       this.markers.get(item.id).setVisible(!done);
     }
   }
@@ -191,6 +179,7 @@ export class MuseumScene extends Phaser.Scene {
     this.player.setPosition((item.tx + width / 2) * TILE, (item.ty + 2) * TILE - 2);
     this.player.body.reset(this.player.x, this.player.y);
     this.cameras.main.centerOn(this.player.x, this.player.y);
+    this.reportPosition();
   }
 
   update() {
@@ -215,6 +204,16 @@ export class MuseumScene extends Phaser.Scene {
 
     this.detectRoom();
     this.detectNearby();
+    this.reportPosition();
+  }
+
+  /** Prévient la minimap quand le visiteur a bougé (téléportation comprise). */
+  reportPosition() {
+    const { x, y } = this.player;
+    if (x === this.lastX && y === this.lastY) return;
+    this.lastX = x;
+    this.lastY = y;
+    this.hooks.onMove?.(x, y);
   }
 
   detectRoom() {

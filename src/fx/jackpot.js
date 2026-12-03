@@ -27,10 +27,10 @@ export function celebrate(title, subtitle) {
   setTimeout(() => overlay.remove(), 2800);
 }
 
-/** Une salle est complète quand chaque question a reçu une réponse et chaque souvenir est reconstitué. */
+/** Une salle est complète quand chaque œuvre a été vue et chaque souvenir reconstitué. */
 function isRoomComplete(roomId, state) {
   return EXHIBITS.filter((item) => item.room === roomId).every((item) =>
-    item.future ? Boolean(state.revealed[item.id]) : item.id in state.answered,
+    item.future ? Boolean(state.revealed[item.id]) : state.visited.includes(item.id),
   );
 }
 

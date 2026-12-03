@@ -36,10 +36,10 @@ Sur Vercel, importer le dépôt et ajouter `ANTHROPIC_API_KEY` dans les variable
 
 | Dossier | Rôle |
 |---|---|
-| `src/data/` | Contenu du musée : salles, œuvres, questions, textes de secours |
+| `src/data/` | Contenu du musée : salles, œuvres, affirmations de « Vrai ou Bluff », souvenirs du futur |
 | `src/game/` | Monde Phaser : carte, déplacements, collisions, placement des sprites |
 | `public/assets/` | Tuiles, sprites et éléments d'interface (Kenney, CC0), générés par `tools/build-assets.py` |
-| `src/ui/` | Interface HTML accessible : fiches, jeux, plan, barre du haut |
+| `src/ui/` | Interface HTML accessible : écran titre, vitrine des œuvres, jeux, plan, barre du haut |
 | `src/ai/` | Client IA et profil du visiteur (niveau, thème, probabilités de la roue) |
 | `src/fx/` | Sons, jackpots, easter egg, préférences d'animation |
 | `src/router.js` | Lien unique entre la carte et l'interface |
