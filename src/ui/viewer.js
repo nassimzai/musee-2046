@@ -46,7 +46,7 @@ function render(item) {
   const room = roomById(item.room);
   const pieces = roomPieces(item);
   el.icon.src = `/assets/icons/${item.id}.png`;
-  el.podium.src = `/assets/sprites/pedestal-${item.room}.png`;
+  el.podium.src = "/assets/sprites/plinth.png";
   el.eyebrow.textContent = room.name;
   el.year.textContent = item.year;
   el.title.textContent = item.title;

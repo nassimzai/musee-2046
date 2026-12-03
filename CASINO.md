@@ -8,7 +8,7 @@ La mécanique casino **est** la visite du musée (sujet national), et non une pa
 
 1. Ouvrir le site et entrer dans le musée depuis l'écran titre. Fortuna, la croupière IA, accueille le visiteur et explique les règles.
 2. Se déplacer dans le musée (flèches ou ZQSD), ou ouvrir le **plan du musée** pour tout atteindre sans se déplacer.
-3. S'approcher d'un socle et appuyer sur E : l'objet de l'œuvre tourne sur lui-même et sa fiche s'affiche. Chaque première découverte rapporte des **jetons de mémoire** (fictifs).
+3. S'approcher d'une vitrine et appuyer sur E : l'objet de l'œuvre tourne sur lui-même et sa fiche s'affiche. Chaque première découverte rapporte des **jetons de mémoire** (fictifs).
 4. Miser ces jetons pour **retourner les cartes face cachée** : les souvenirs du futur effacés.
 5. Dans la **Salle des Hasards heureux** : jouer à **Vrai ou Bluff** contre Fortuna, ou lancer la **Roue du temps**.
 6. Compléter une salle déclenche son **jackpot**. Compléter les quatre déclenche le **grand jackpot**.

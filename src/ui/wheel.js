@@ -6,7 +6,7 @@ import { play } from "../fx/sound.js";
 import { goTo } from "../router.js";
 import { h, openModal } from "./dom.js";
 
-/** Mêmes couleurs que les pierres des socles de chaque salle (voir tools/build-assets.py). */
+/** Une couleur par salle d'exposition, pour les secteurs de la roue. */
 const ROOM_COLORS = { sante: "#5fe0c0", espace: "#8ea2ff", climat: "#e6d65a", numerique: "#d58bff" };
 
 /**

@@ -1,19 +1,13 @@
 import Phaser from "phaser";
-import { DECOR, ITEMS, MAP_H, MAP_W, ROOMS, SPAWN, TILE, roomAt } from "../data/museum.js";
+import { ATTRACT_PATH, DECOR, ITEMS, MAP_H, MAP_W, SPAWN, TILE, roomAt } from "../data/museum.js";
 import { getState, subscribe, update } from "../state.js";
 import { prefersReducedMotion } from "../fx/motion.js";
 import { COLLIDING_TILES, buildGrid, preloadAssets, spriteFor } from "./assets.js";
 
 const SPEED = 80; // pixels par seconde
 const REACH = 24; // distance d'interaction, en pixels
-const TOUR_STEP = 5200; // durée de chaque travelling de l'écran titre, en ms
-const ENTER_DURATION = 1100; // plongée de la caméra vers le visiteur, en ms
-
-/** Itinéraire de la caméra pendant l'écran titre : le hall, puis chaque salle. */
-const TOUR = ["hall", "sante", "espace", "hasard", "numerique", "climat"].map((id) => {
-  const room = ROOMS.find((r) => r.id === id);
-  return { x: (room.x + room.w / 2) * TILE, y: (room.y + room.h / 2) * TILE };
-});
+const WALK_SPEED = 46; // allure de promenade du visiteur sur l'écran titre
+const ENTER_DURATION = 900; // zoom de la caméra quand la partie commence, en ms
 
 /**
  * La scène ne gère que le monde : déplacements, collisions, détection de l'objet le plus proche.
@@ -26,8 +20,9 @@ export class MuseumScene extends Phaser.Scene {
     this.hooks = { isBusy, onNearby, onInteract, onEnterRoom, onMove };
     this.nearby = null;
     this.currentRoom = null;
-    // Mode « vitrine » : la caméra visite seule le musée derrière l'écran titre.
+    // Mode « vitrine » : derrière l'écran titre, le visiteur se promène seul dans le musée.
     this.attract = true;
+    this.walk = { index: 1, wait: 0 };
     this.pendingEnter = null;
   }
 
@@ -49,15 +44,19 @@ export class MuseumScene extends Phaser.Scene {
     this.sprites = new Map();
     this.markers = new Map();
     for (const item of ITEMS) this.placeItem(item);
-    for (const decor of DECOR) this.placeStatic(decor.key, decor.tx, decor.ty, 1);
+    for (const decor of DECOR) {
+      if (decor.solid === false) this.placeImage(decor.key, decor.tx, decor.ty, decor.w ?? 1);
+      else this.placeStatic(decor.key, decor.tx, decor.ty, decor.w ?? 1);
+    }
     this.physics.add.collider(this.player, this.objects);
 
     const camera = this.cameras.main;
     camera.setBounds(0, 0, MAP_W * TILE, MAP_H * TILE);
     camera.setRoundPixels(true);
+    camera.startFollow(this.player, true, 0.08, 0.08);
     this.fitCamera();
     this.scale.on("resize", () => this.fitCamera());
-    this.startTour();
+    if (this.attract) this.startWalk();
 
     // Pas de capture : les touches restent utilisables dans les boutons et la fenêtre de dialogue.
     this.keys = this.input.keyboard.addKeys("UP,DOWN,LEFT,RIGHT,Z,Q,S,D,W,A", false);
@@ -76,37 +75,71 @@ export class MuseumScene extends Phaser.Scene {
 
   fitCamera() {
     if (this.entering) return;
-    const zoom = this.playZoom();
-    // Sur l'écran titre, on recule d'un cran pour montrer davantage du musée,
-    // sans jamais laisser voir le vide autour de la carte.
-    const { width, height } = this.scale;
-    const cover = Math.ceil(Math.max(width / (MAP_W * TILE), height / (MAP_H * TILE)));
-    this.cameras.main.setZoom(this.attract ? Math.max(zoom - 1, cover) : zoom);
-  }
-
-  /** Travelling en boucle d'une salle à l'autre (plan fixe si les animations sont réduites). */
-  startTour() {
     const camera = this.cameras.main;
-    camera.centerOn(TOUR[0].x, TOUR[0].y);
-    if (prefersReducedMotion()) return;
-    let index = 0;
-    const next = () => {
-      if (!this.attract) return;
-      index = (index + 1) % TOUR.length;
-      camera.pan(TOUR[index].x, TOUR[index].y, TOUR_STEP, "Sine.easeInOut", true, (_cam, progress) => {
-        if (progress === 1) next();
-      });
-    };
-    next();
+    camera.setZoom(this.playZoom());
+    camera.setFollowOffset(...this.followOffset());
   }
 
-  /** Quitte l'écran titre : la caméra plonge sur le visiteur, puis le rend jouable. */
+  /**
+   * Sur l'écran titre, le menu occupe la gauche de l'écran : on décale la caméra pour que
+   * le visiteur se promène dans la partie droite, bien visible. Sur un écran étroit,
+   * le menu est centré et le visiteur passe sous lui.
+   */
+  followOffset() {
+    if (!this.attract) return [0, 0];
+    const { width, height } = this.scale;
+    const zoom = this.cameras.main.zoom;
+    return width >= 760 ? [(width * 0.22) / zoom, 0] : [0, (height * 0.22) / zoom];
+  }
+
+  /** Place le visiteur au départ de sa promenade (immobile si les animations sont réduites). */
+  startWalk() {
+    const start = ATTRACT_PATH[0];
+    this.player.body.enable = false;
+    this.player.setPosition(start.x * TILE, start.y * TILE);
+    this.cameras.main.centerOn(this.player.x, this.player.y);
+  }
+
+  /** Avance le visiteur vers le prochain point du parcours, en marquant les pauses. */
+  stepWalk(delta) {
+    if (prefersReducedMotion()) return;
+    const walk = this.walk;
+    if (walk.wait > 0) {
+      walk.wait -= delta;
+      this.player.setAngle(0);
+      return;
+    }
+    const target = ATTRACT_PATH[walk.index];
+    const tx = target.x * TILE;
+    const ty = target.y * TILE;
+    const dx = tx - this.player.x;
+    const dy = ty - this.player.y;
+    const distance = Math.hypot(dx, dy);
+    const step = (WALK_SPEED * delta) / 1000;
+    if (distance <= step) {
+      this.player.setPosition(tx, ty);
+      walk.wait = target.pause ?? 0;
+      walk.index = (walk.index + 1) % ATTRACT_PATH.length;
+    } else {
+      this.player.setPosition(this.player.x + (dx / distance) * step, this.player.y + (dy / distance) * step);
+      if (Math.abs(dx) > 0.5) this.player.setFlipX(dx < 0);
+      this.player.setAngle(Math.sin(this.time.now / 70) * 6);
+    }
+    this.player.setDepth(this.player.y);
+  }
+
+  /** Quitte l'écran titre : le visiteur s'arrête là où il est, la caméra se recentre et zoome. */
   enterMuseum({ instant = false, onDone } = {}) {
     if (!this.player) {
       this.pendingEnter = { instant, onDone };
       return;
     }
     this.attract = false;
+    this.player.setAngle(0);
+    this.player.body.enable = true;
+    this.player.body.reset(this.player.x, this.player.y);
+    this.detectRoom();
+    this.reportPosition();
     const camera = this.cameras.main;
     const finish = () => {
       this.entering = false;
@@ -115,16 +148,28 @@ export class MuseumScene extends Phaser.Scene {
       onDone?.();
     };
     if (instant || prefersReducedMotion()) {
-      camera.panEffect.reset();
-      camera.centerOn(this.player.x, this.player.y);
+      camera.setFollowOffset(0, 0);
       finish();
       return;
     }
     this.entering = true;
-    camera.pan(this.player.x, this.player.y - 8, ENTER_DURATION, "Cubic.easeInOut", true);
-    camera.zoomTo(this.playZoom(), ENTER_DURATION, "Cubic.easeInOut", true, (_cam, progress) => {
-      if (progress === 1) finish();
+    // Le décalage du menu se résorbe en même temps que le zoom avant.
+    this.tweens.add({
+      targets: camera.followOffset, x: 0, y: 0, duration: ENTER_DURATION, ease: "Cubic.easeInOut",
     });
+    camera.zoomTo(this.playZoom() + 0.5, ENTER_DURATION, "Cubic.easeInOut", true, (_cam, progress) => {
+      if (progress === 1) {
+        camera.zoomTo(this.playZoom(), 350, "Sine.easeOut", true, (_c, p) => {
+          if (p === 1) finish();
+        });
+      }
+    });
+  }
+
+  /** Pose une image de décor sans collision, ancrée en bas de sa tuile. */
+  placeImage(key, tx, ty, width) {
+    const y = (ty + 1) * TILE;
+    return this.add.image((tx + width / 2) * TILE, y, key).setOrigin(0.5, 1).setDepth(y);
   }
 
   /** Pose un objet bloquant, ancré en bas de sa tuile ; seule sa base (8 px) fait obstacle. */
@@ -132,9 +177,11 @@ export class MuseumScene extends Phaser.Scene {
     const x = (tx + width / 2) * TILE;
     const y = (ty + 1) * TILE;
     const sprite = this.objects.create(x, y, key).setOrigin(0.5, 1).setDepth(y);
+    // refreshBody() aligne le corps sur l'image ancrée en bas, puis on le réduit à sa base :
+    // dans cet ordre, sinon le corps garderait la taille de toute l'image.
+    sprite.refreshBody();
     sprite.body.setSize(sprite.width - 4, 8, false);
     sprite.body.setOffset(2, sprite.height - 8);
-    sprite.refreshBody();
     return sprite;
   }
 
@@ -142,6 +189,11 @@ export class MuseumScene extends Phaser.Scene {
     const { key, width } = spriteFor(item);
     const sprite = this.placeStatic(key, item.tx, item.ty, width);
     this.sprites.set(item.id, sprite);
+
+    // Les œuvres sont éclairées par une flaque de lumière douce, comme sous un spot.
+    if (item.kind === "exhibit") {
+      this.add.image(sprite.x, sprite.y + 2, "light").setBlendMode(Phaser.BlendModes.ADD).setDepth(1);
+    }
 
     // Petit losange doré au-dessus de ce qui reste à découvrir.
     const marker = this.add.rectangle(sprite.x, sprite.y - sprite.height - 4, 3, 3, 0xc99bff).setAngle(45).setDepth(10_000);
@@ -182,9 +234,17 @@ export class MuseumScene extends Phaser.Scene {
     this.reportPosition();
   }
 
-  update() {
+  update(_time, delta) {
+    if (this.attract) {
+      // Temps réellement écoulé (Phaser lisse `delta` sur 60 i/s) : l'allure reste la même
+      // sur une machine lente, plafonnée pour éviter un saut après un onglet en pause.
+      const now = performance.now();
+      this.stepWalk(Math.min(now - (this.lastWalk ?? now - delta), 250));
+      this.lastWalk = now;
+      return;
+    }
     const body = this.player.body;
-    if (this.attract || this.entering || this.hooks.isBusy()) {
+    if (this.entering || this.hooks.isBusy()) {
       body.setVelocity(0, 0);
       return;
     }
@@ -207,7 +267,7 @@ export class MuseumScene extends Phaser.Scene {
     this.reportPosition();
   }
 
-  /** Prévient la minimap quand le visiteur a bougé (téléportation comprise). */
+  /** Prévient le plan quand le visiteur a bougé (téléportation comprise). */
   reportPosition() {
     const { x, y } = this.player;
     if (x === this.lastX && y === this.lastY) return;
@@ -227,11 +287,11 @@ export class MuseumScene extends Phaser.Scene {
 
   detectNearby() {
     let best = null;
-    let bestDistance = REACH;
+    let bestDistance = Infinity;
     for (const item of ITEMS) {
       const sprite = this.sprites.get(item.id);
       const distance = Phaser.Math.Distance.Between(this.player.x, this.player.y, sprite.x, sprite.y);
-      if (distance < bestDistance) {
+      if (distance < (item.reach ?? REACH) && distance < bestDistance) {
         best = item;
         bestDistance = distance;
       }

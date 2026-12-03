@@ -8,19 +8,13 @@ import { isTitleActive } from "./title.js";
 import { isViewerOpen } from "./viewer.js";
 
 /**
- * Le musée vu du ciel : une minimap en haut à gauche (comme le radar d'un jeu en monde ouvert),
- * qui s'agrandit en plan complet avec M ou d'un clic. Sur le plan, chaque objet est un bouton :
+ * Le plan du musée vu du ciel, ouvert avec M ou le bouton du HUD. Chaque objet est un bouton :
  * le choisir y emmène directement le visiteur.
  * La vue est dessinée dans un canvas à partir des mêmes tuiles et sprites que le jeu.
  */
 const WIDTH = MAP_W * TILE;
 const HEIGHT = MAP_H * TILE;
 
-const mini = {
-  button: document.getElementById("minimap"),
-  canvas: document.getElementById("minimap-canvas"),
-  player: document.getElementById("minimap-player"),
-};
 const big = {
   root: document.getElementById("bigmap"),
   canvas: document.getElementById("bigmap-canvas"),
@@ -70,13 +64,11 @@ function draw(canvas) {
     const { key, width } = spriteFor(item);
     place(key, item.tx, item.ty, width);
   }
-  for (const decor of DECOR) place(decor.key, decor.tx, decor.ty, 1);
+  for (const decor of DECOR) place(decor.key, decor.tx, decor.ty, decor.w ?? 1);
 }
 
 function redraw() {
-  if (!images) return;
-  draw(mini.canvas);
-  draw(big.canvas);
+  if (images) draw(big.canvas);
 }
 
 function isDone(item, state) {
@@ -118,14 +110,10 @@ function renderOverlay() {
   }
 }
 
-/** Place le point du visiteur sur la minimap et sur le plan. */
+/** Place le point du visiteur sur le plan. */
 export function updatePlayerOnMap(x, y) {
-  const left = `${(x / WIDTH) * 100}%`;
-  const top = `${((y - 4) / HEIGHT) * 100}%`;
-  for (const dot of [mini.player, big.player]) {
-    dot.style.left = left;
-    dot.style.top = top;
-  }
+  big.player.style.left = `${(x / WIDTH) * 100}%`;
+  big.player.style.top = `${((y - 4) / HEIGHT) * 100}%`;
 }
 
 export function openBigmap() {
@@ -146,11 +134,9 @@ export function closeBigmap() {
 }
 
 export async function initMinimap() {
-  for (const canvas of [mini.canvas, big.canvas]) {
-    canvas.width = WIDTH;
-    canvas.height = HEIGHT;
-  }
-  mini.button.addEventListener("click", openBigmap);
+  big.canvas.width = WIDTH;
+  big.canvas.height = HEIGHT;
+  document.getElementById("btn-map").addEventListener("click", openBigmap);
   big.close.addEventListener("click", closeBigmap);
   big.list.addEventListener("click", () => {
     closeBigmap();

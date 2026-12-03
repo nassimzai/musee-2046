@@ -2,7 +2,7 @@
 
 Le logo (`public/brand/logo.webp`, repris pour le favicon) a été fourni par l'équipe.
 
-Tous les autres visuels (décor, personnages, objets, interface) viennent de ressources libres de droit.
+Tous les autres visuels viennent de ressources libres de droit, ou sont dessinés par notre propre script (voir plus bas).
 
 ## Images : Kenney (CC0, domaine public)
 
@@ -10,8 +10,7 @@ Packs créés par Kenney Vleugels ([kenney.nl](https://kenney.nl)), sous licence
 
 | Pack | Utilisé pour | Source |
 |---|---|---|
-| Tiny Dungeon | Murs, sols, visiteur, Fortuna, socles, vitrines, bannières | [kenney.nl/assets/tiny-dungeon](https://kenney.nl/assets/tiny-dungeon) |
-| Tiny Town | Plantes en pot | [kenney.nl/assets/tiny-town](https://kenney.nl/assets/tiny-town) |
+| Tiny Dungeon | Dessus des murs, visiteur, Fortuna, table de jeu | [kenney.nl/assets/tiny-dungeon](https://kenney.nl/assets/tiny-dungeon) |
 | Pixel UI Pack | Cadres des fenêtres, boutons, tapis de jeu | [kenney.nl/assets/pixel-ui-pack](https://kenney.nl/assets/pixel-ui-pack) |
 | Playing Cards Pack | Cartes face cachée et cartes révélées | [kenney.nl/assets/playing-cards-pack](https://kenney.nl/assets/playing-cards-pack) |
 | Boardgame Pack | Jetons de casino (mises, portefeuille, pluie du jackpot) | [kenney.nl/assets/boardgame-pack](https://kenney.nl/assets/boardgame-pack) |
@@ -19,7 +18,9 @@ Packs créés par Kenney Vleugels ([kenney.nl](https://kenney.nl)), sous licence
 
 Les packs ont été téléchargés depuis les pages de Kenney sur [OpenGameArt](https://opengameart.org/users/kenney), avec le fichier `License.txt` de chacun.
 
-Les couleurs ont été adaptées à la palette violette du logo (une teinte de sol par salle, pierre lavande, boutons et dos de carte violets, objets en blanc lavande) par le script `tools/build-assets.py`, qui régénère `public/assets/` :
+Les couleurs ont été adaptées à la palette violette du logo (pierre lavande, boutons et dos de carte violets, objets en blanc lavande) par le script `tools/build-assets.py`, qui régénère `public/assets/`.
+
+Ce même script dessine, pixel par pixel, tout le reste du musée : sols (marbre, parquet, moquette de casino, tapis rouge), murs peints avec leurs tableaux et appliques, vitrines sur socle, colonnes, bustes, bancs, cordons, banque d'accueil, sculpture du jeton, cimaises, machines à sous, plantes et Roue du temps. Ces images sont produites par notre code : elles suivent la licence du projet.
 
 ```bash
 python tools/build-assets.py <dossier des packs Kenney décompressés>

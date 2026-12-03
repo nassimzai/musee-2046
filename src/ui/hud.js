@@ -5,7 +5,7 @@ import { announce } from "./dom.js";
 import { openPlan } from "./plan.js";
 import { openWelcome } from "./welcome.js";
 
-/** HUD de jeu : jetons en haut à droite, son et aide en haut à gauche sous la minimap. */
+/** HUD de jeu : jetons en haut à droite, son, plan et aide en haut à gauche. */
 export function initHud() {
   const jetons = document.getElementById("jetons");
   const delta = document.getElementById("jetons-delta");
@@ -65,6 +65,12 @@ export function showPrompt(item) {
   prompt.hidden = false;
 }
 
+/** Nom de la salle : annoncé aux lecteurs d'écran, affiché un instant en haut de l'écran. */
 export function announceRoom(room) {
   announce(`Vous entrez dans : ${room.name}.`);
+  const card = document.getElementById("room-card");
+  card.textContent = room.name;
+  card.classList.remove("is-visible");
+  void card.offsetWidth;
+  card.classList.add("is-visible");
 }

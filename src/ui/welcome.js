@@ -15,7 +15,7 @@ export function openWelcome() {
       h("h3", {}, "Comment jouer"),
       h("ul", { class: "rules" },
         h("li", {}, h("kbd", {}, "Flèches"), " ou ", h("kbd", {}, "Z Q S D"), " pour se déplacer, ", h("kbd", {}, "E"), " ou ", h("kbd", {}, "Entrée"), " pour examiner, ", h("kbd", {}, "M"), " pour le plan du musée."),
-        h("li", {}, `Approchez-vous d'un socle et appuyez sur E pour faire tourner son œuvre et la découvrir (+${ECONOMY.visit} jetons de mémoire à la première visite).`),
+        h("li", {}, `Approchez-vous d'une vitrine et appuyez sur E pour faire tourner son œuvre et la découvrir (+${ECONOMY.visit} jetons de mémoire à la première visite).`),
         h("li", {}, `Misez ${ECONOMY.reveal} jetons pour retourner une carte face cachée et reconstituer un souvenir du futur.`),
         h("li", {}, "Salle des Hasards heureux : défiez-moi à « Vrai ou Bluff », ou laissez la Roue du temps choisir votre visite."),
         h("li", {}, `Complétez une salle pour décrocher son jackpot (+${ECONOMY.roomJackpot}).`),

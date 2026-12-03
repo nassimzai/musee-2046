@@ -160,35 +160,13 @@ body.is-title .hud { opacity: 0; visibility: hidden; }
   100% { opacity: 0; }
 }
 
-/* Minimap et boutons, en haut à gauche. */
+/* Boutons du HUD, en haut à gauche. */
 .hud-left { display: grid; gap: 8px; justify-items: start; }
-.minimap {
-  position: relative;
-  display: block;
-  width: clamp(168px, 18vw, 228px);
-  aspect-ratio: 3 / 2;
-  padding: 0;
-  overflow: hidden;
-  border: 2px solid rgb(201 155 255 / 0.55);
-  border-radius: 6px;
-  background: var(--ink);
-  box-shadow: 0 0 0 2px var(--ink), 0 0 18px var(--glow);
-  cursor: pointer;
-  opacity: 0.92;
-  transition: opacity 0.15s, transform 0.15s;
-}
-.minimap:hover { opacity: 1; transform: scale(1.03); }
-.minimap canvas, .bigmap canvas {
+.bigmap canvas {
   display: block;
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
-}
-.minimap-key {
-  position: absolute;
-  right: 4px;
-  bottom: 4px;
-  font-size: 0.75rem;
 }
 .map-player {
   position: absolute;
@@ -217,10 +195,40 @@ body.is-title .hud { opacity: 0; visibility: hidden; }
   box-shadow: 0 0 0 2px var(--ink);
 }
 .hud-btn:hover { border-color: var(--accent); background: rgb(166 107 255 / 0.25); }
-.icon-sound { width: 24px; height: 24px; }
+.hud-btn svg { width: 24px; height: 24px; }
 .hud-btn[data-on="false"] .sound-waves,
 .hud-btn[data-on="true"] .sound-off { display: none; }
 .hud-btn[data-on="false"] { color: var(--muted); }
+
+/* Nom de la salle, affiché un instant quand on y entre, comme un titre de zone dans un jeu. */
+.room-card {
+  position: absolute;
+  top: clamp(14px, 3vw, 28px);
+  left: 50%;
+  margin: 0;
+  padding: 4px 18px;
+  color: var(--text);
+  font: 700 clamp(1.1rem, 2.4vw, 1.6rem) var(--pixel);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-shadow: 2px 2px 0 var(--ink), -2px 2px 0 var(--ink), 2px -2px 0 var(--ink), -2px -2px 0 var(--ink), 0 0 14px var(--glow);
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+.room-card::after {
+  content: "";
+  display: block;
+  height: 2px;
+  margin-top: 4px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+.room-card.is-visible { animation: room-card 2.6s ease-out forwards; }
+@keyframes room-card {
+  0% { opacity: 0; transform: translate(-50%, -8px); }
+  12%, 75% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; }
+}
 
 /* ---------- Plan du musée vu du ciel ---------- */
 
@@ -246,8 +254,8 @@ body.is-title .hud { opacity: 0; visibility: hidden; }
 .bigmap-head p { margin: 2px 0 0; color: var(--muted); }
 .bigmap-frame {
   position: relative;
-  width: min(100%, calc((100vh - 200px) * 1.5));
-  aspect-ratio: 3 / 2;
+  width: min(100%, calc((100vh - 200px) * 40 / 33));
+  aspect-ratio: 40 / 33;
   border: 2px solid rgb(201 155 255 / 0.55);
   border-radius: 8px;
   overflow: hidden;
@@ -370,8 +378,19 @@ body.is-entering .prompt { display: none; }
   display: grid;
   place-items: center;
   padding: 24px;
-  /* Vignette : le centre reste lisible, les bords laissent voir le musée. */
+  /* Vignette : le menu reste lisible, le musée vivant reste visible autour. */
   background: radial-gradient(ellipse at center, rgb(7 5 12 / 0.72) 0%, rgb(7 5 12 / 0.45) 45%, rgb(7 5 12 / 0.15) 100%);
+}
+@media (min-width: 760px) {
+  /* Comme le menu d'un jeu de course : le menu à gauche, le personnage en mouvement à droite. */
+  .title-screen {
+    justify-items: start;
+    padding-left: clamp(32px, 7vw, 120px);
+    background: linear-gradient(90deg, rgb(7 5 12 / 0.82) 0%, rgb(7 5 12 / 0.6) 32%, rgb(7 5 12 / 0) 62%);
+  }
+}
+@media (max-width: 759px) {
+  .title-screen { align-items: start; padding-top: 6vh; }
 }
 
 .title-block {
